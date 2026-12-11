@@ -1,0 +1,43 @@
+{
+	"schemaVersion": 1,
+	"id": "cobble-band-justfatlard",
+	"version": "${version}",
+	"name": "Cobble Band",
+	"description": "Make music from every sound in the game at a band stand, and sign it onto a disc that plays in any jukebox",
+	"authors": [
+		"justfatlard"
+	],
+	"license": "MIT",
+	"icon": "assets/cobble-band-justfatlard/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"justfatlard.cobble_band.CobbleBand"
+		]
+	},
+	"mixins": [
+		"cobble-band.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${loaderVersion}",
+		"fabric-api": "${fabricApiVersion}",
+		"minecraft": "${minecraftDependency}",
+		"java": ">=25",
+		"pandorical": ">15.46.0"
+	},
+	"breaks": {
+		"pandorical": "<15.0.0"
+	},
+	"contact": {
+		"homepage": "https://github.com/fatlard1993/cobble-band",
+		"sources": "https://github.com/fatlard1993/cobble-band",
+		"issues": "https://github.com/fatlard1993/cobble-band/issues"
+	},
+	"custom": {
+		"modmenu": {
+			"links": {
+				"modmenu.donate": "https://github.com/sponsors/fatlard1993"
+			}
+		}
+	}
+}

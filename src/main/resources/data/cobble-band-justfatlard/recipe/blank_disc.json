@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:flint",
+    "minecraft:flint",
+    "minecraft:flint",
+    "minecraft:flint",
+    "minecraft:black_dye",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "cobble-band-justfatlard:blank_disc",
+    "count": 2
+  }
+}

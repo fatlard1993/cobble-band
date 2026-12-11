@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "disc=false,facing=north": {
+      "model": "cobble-band-justfatlard:block/band_stand"
+    },
+    "disc=true,facing=north": {
+      "model": "cobble-band-justfatlard:block/band_stand_disc"
+    },
+    "disc=false,facing=east": {
+      "model": "cobble-band-justfatlard:block/band_stand",
+      "y": 90
+    },
+    "disc=true,facing=east": {
+      "model": "cobble-band-justfatlard:block/band_stand_disc",
+      "y": 90
+    },
+    "disc=false,facing=south": {
+      "model": "cobble-band-justfatlard:block/band_stand",
+      "y": 180
+    },
+    "disc=true,facing=south": {
+      "model": "cobble-band-justfatlard:block/band_stand_disc",
+      "y": 180
+    },
+    "disc=false,facing=west": {
+      "model": "cobble-band-justfatlard:block/band_stand",
+      "y": 270
+    },
+    "disc=true,facing=west": {
+      "model": "cobble-band-justfatlard:block/band_stand_disc",
+      "y": 270
+    }
+  }
+}

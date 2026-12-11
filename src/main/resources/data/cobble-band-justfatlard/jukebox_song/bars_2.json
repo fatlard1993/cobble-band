@@ -1,0 +1,11 @@
+{
+  "sound_event": {
+    "sound_id": "cobble-band-justfatlard:silence"
+  },
+  "description": {
+    "translate": "cobble-band-justfatlard.song.bars_2",
+    "fallback": "A Cobble Band song, 2 bars"
+  },
+  "length_in_seconds": 3600.0,
+  "comparator_output": 2
+}

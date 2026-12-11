@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cobble-band-justfatlard:band_stand"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "cobble-band-justfatlard:blocks/band_stand"
+}
