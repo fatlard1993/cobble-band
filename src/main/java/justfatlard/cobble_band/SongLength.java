@@ -1,7 +1,7 @@
 package justfatlard.cobble_band;
 
 /**
- * How long a song is, chosen as a blank disc goes on the stand: so many bars of sixteen steps.
+ * How long a song is, chosen as a blank disc goes on the desk: so many bars of sixteen steps.
  * Each length is its own jukebox song to the game, so a comparator beside a jukebox reads it.
  */
 public enum SongLength {

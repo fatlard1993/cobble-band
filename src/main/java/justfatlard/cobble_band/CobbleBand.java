@@ -32,28 +32,28 @@ public class CobbleBand implements ModInitializer {
 	public static final String MOD_ID = "cobble-band-justfatlard";
 	private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	public static final Identifier BAND_STAND_ID = Identifier.fromNamespaceAndPath(MOD_ID, "band_stand");
+	public static final Identifier MIXING_DESK_ID = Identifier.fromNamespaceAndPath(MOD_ID, "mixing_desk");
 	public static final Identifier BLANK_DISC_ID = Identifier.fromNamespaceAndPath(MOD_ID, "blank_disc");
 	public static final Identifier UNFINISHED_SONG_ID = Identifier.fromNamespaceAndPath(MOD_ID, "unfinished_song");
 	public static final Identifier SONG_DISC_ID = Identifier.fromNamespaceAndPath(MOD_ID, "song_disc");
 
 	/** A note block's own, because the client's stand-in is a note block and a dig must take as long on both sides. */
-	private static final float STAND_STRENGTH = 0.8F;
+	private static final float DESK_STRENGTH = 0.8F;
 
-	public static final BandStandBlock BAND_STAND = new BandStandBlock(BlockBehaviour.Properties.of()
+	public static final MixingDeskBlock MIXING_DESK = new MixingDeskBlock(BlockBehaviour.Properties.of()
 		.mapColor(MapColor.WOOD)
 		.instrument(NoteBlockInstrument.BASS)
-		.strength(STAND_STRENGTH)
+		.strength(DESK_STRENGTH)
 		.sound(BlockSoundSets.WOOD)
 		.noOcclusion()
 		.ignitedByLava()
-		.setId(ResourceKey.create(Registries.BLOCK, BAND_STAND_ID)));
+		.setId(ResourceKey.create(Registries.BLOCK, MIXING_DESK_ID)));
 
-	public static final BlockEntityType<BandStandBlockEntity> BAND_STAND_BLOCK_ENTITY =
-		new BlockEntityType<>(BandStandBlockEntity::new, Set.of(BAND_STAND));
+	public static final BlockEntityType<MixingDeskBlockEntity> MIXING_DESK_BLOCK_ENTITY =
+		new BlockEntityType<>(MixingDeskBlockEntity::new, Set.of(MIXING_DESK));
 
-	public static final Item BAND_STAND_ITEM = new BlockItem(BAND_STAND, new Item.Properties()
-		.setId(ResourceKey.create(Registries.ITEM, BAND_STAND_ID))
+	public static final Item MIXING_DESK_ITEM = new BlockItem(MIXING_DESK, new Item.Properties()
+		.setId(ResourceKey.create(Registries.ITEM, MIXING_DESK_ID))
 		.useBlockDescriptionPrefix());
 
 	public static final Item BLANK_DISC = new Item(new Item.Properties()
@@ -71,13 +71,13 @@ public class CobbleBand implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		PandoricalApi.content().registerBlock(BAND_STAND_ID.toString(), new BlockRegistration()
+		PandoricalApi.content().registerBlock(MIXING_DESK_ID.toString(), new BlockRegistration()
 			.baseBlock("minecraft:note_block")
-			.strength(STAND_STRENGTH)
+			.strength(DESK_STRENGTH)
 			.requiresCorrectTool(false)
 			.interactive()
-			.model(MOD_ID + ":block/band_stand"));
-		PandoricalApi.content().registerItem(BAND_STAND_ID.toString(), new ItemRegistration().model(MOD_ID + ":item/band_stand"));
+			.model(MOD_ID + ":block/mixing_desk"));
+		PandoricalApi.content().registerItem(MIXING_DESK_ID.toString(), new ItemRegistration().model(MOD_ID + ":item/mixing_desk"));
 		PandoricalApi.content().registerItem(BLANK_DISC_ID.toString(), new ItemRegistration()
 			.model(MOD_ID + ":item/blank_disc").maxStackSize(16));
 		PandoricalApi.content().registerItem(UNFINISHED_SONG_ID.toString(), new ItemRegistration()
@@ -86,16 +86,16 @@ public class CobbleBand implements ModInitializer {
 			.model(MOD_ID + ":item/song_disc").maxStackSize(1));
 		PandoricalApi.content().registerModAssets(MOD_ID);
 
-		Registry.register(BuiltInRegistries.BLOCK, BAND_STAND_ID, BAND_STAND);
-		Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, BAND_STAND_ID, BAND_STAND_BLOCK_ENTITY);
-		Registry.register(BuiltInRegistries.ITEM, BAND_STAND_ID, BAND_STAND_ITEM);
+		Registry.register(BuiltInRegistries.BLOCK, MIXING_DESK_ID, MIXING_DESK);
+		Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, MIXING_DESK_ID, MIXING_DESK_BLOCK_ENTITY);
+		Registry.register(BuiltInRegistries.ITEM, MIXING_DESK_ID, MIXING_DESK_ITEM);
 		Registry.register(BuiltInRegistries.ITEM, BLANK_DISC_ID, BLANK_DISC);
 		Registry.register(BuiltInRegistries.ITEM, UNFINISHED_SONG_ID, UNFINISHED_SONG);
 		Registry.register(BuiltInRegistries.ITEM, SONG_DISC_ID, SONG_DISC);
 
 		// Beside the note block and jukebox, the blocks it makes music with; the blank disc with the discs
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
-			.register(output -> output.insertAfter(Items.JUKEBOX, BAND_STAND_ITEM));
+			.register(output -> output.insertAfter(Items.JUKEBOX, MIXING_DESK_ITEM));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 			.register(output -> output.insertBefore(Items.MUSIC_DISC_13, BLANK_DISC));
 

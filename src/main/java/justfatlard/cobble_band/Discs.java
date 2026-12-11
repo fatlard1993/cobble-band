@@ -19,7 +19,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
- * Songs as items. An unfinished one carries its song, to be put back on a stand and carried on
+ * Songs as items. An unfinished one carries its song, to be put back on a desk and carried on
  * with. A signed one carries its song too, with its title, its composer and which copy it is, and
  * plays in any jukebox: to the game it is one of four jukebox songs, one for each length, whose own
  * sound is silence, and this mod plays the notes.
@@ -31,7 +31,7 @@ public final class Discs {
 
 	/**
 	 * @param id   the same for a song and every copy of it, so the copies are counted together
-	 * @param copy which copy this is, from 1; 0 for the disc signed at the stand
+	 * @param copy which copy this is, from 1; 0 for the disc signed at the desk
 	 */
 	public record Signed(Song song, String title, String author, String id, int copy) {
 		public Signed copied(int number) {

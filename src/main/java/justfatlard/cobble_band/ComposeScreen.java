@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Composing at a band stand. Down the left, the eight tracks and how the song plays; in the
+ * Composing at a mixing desk. Down the left, the eight tracks and how the song plays; in the
  * middle, the selected track's notes, steps across and semitones up; on the right, its knobs, or
  * one note's own. Choosing a sound swaps the middle and right for a list of every sound in the game.
  *
@@ -105,7 +105,7 @@ public final class ComposeScreen {
 
 	private static final class Session {
 		final ServerLevel level;
-		final BlockPos stand;
+		final BlockPos desk;
 		final String screenId;
 		int track;
 		int page;
@@ -124,9 +124,9 @@ public final class ComposeScreen {
 		boolean playing;
 		int previewTick;
 
-		Session(ServerLevel level, BlockPos stand, String screenId) {
+		Session(ServerLevel level, BlockPos desk, String screenId) {
 			this.level = level;
-			this.stand = stand;
+			this.desk = desk;
 			this.screenId = screenId;
 		}
 	}
@@ -192,15 +192,15 @@ public final class ComposeScreen {
 
 	// --- Opening ---
 
-	public static void open(ServerPlayer player, ServerLevel level, BlockPos pos, BandStandBlockEntity stand) {
+	public static void open(ServerPlayer player, ServerLevel level, BlockPos pos, MixingDeskBlockEntity desk) {
 		ServerPlayer composer = composerAt(level, pos);
 		if (composer != null && composer != player) {
-			player.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.stand.busy",
-				"%s is composing at this stand.", composer.getDisplayName()));
+			player.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.desk.busy",
+				"%s is composing at this desk.", composer.getDisplayName()));
 			return;
 		}
-		Song song = stand.song();
-		ScreenBuilder screen = new ScreenBuilder(TYPE).size(WIDTH, HEIGHT).title("Band Stand");
+		Song song = desk.song();
+		ScreenBuilder screen = new ScreenBuilder(TYPE).size(WIDTH, HEIGHT).title("Mixing Desk");
 		Session session = new Session(level, pos.immutable(), screen.screenId());
 		for (int t = 0; t < Song.MAX_TRACKS; t++) {
 			if (song.tracks[t] != null) {
@@ -327,11 +327,11 @@ public final class ComposeScreen {
 		knobs.child(new ComponentBuilder(LEAVE, ComponentType.BUTTON).bounds(0, HEIGHT - TOP - 22, 60, 18)
 			.prop(ComponentType.PROP_LABEL, Component.translatableWithFallback("cobble-band-justfatlard.screen.leave", "Leave").getString())
 			.prop(ComponentType.PROP_TOOLTIP, Component.translatableWithFallback("cobble-band-justfatlard.screen.leave.tip",
-				"Leave the disc on the stand to come back to").getString()));
+				"Leave the disc on the desk to come back to").getString()));
 		knobs.child(new ComponentBuilder(SIGN, ComponentType.BUTTON).bounds(64, HEIGHT - TOP - 22, 60, 18)
 			.prop(ComponentType.PROP_LABEL, Component.translatableWithFallback("cobble-band-justfatlard.screen.sign", "Sign").getString())
 			.prop(ComponentType.PROP_TOOLTIP, Component.translatableWithFallback("cobble-band-justfatlard.screen.sign.tip",
-				"Name it, sign it, and take the disc off the stand").getString()));
+				"Name it, sign it, and take the disc off the desk").getString()));
 		return knobs;
 	}
 
@@ -571,21 +571,21 @@ public final class ComposeScreen {
 
 	// --- Answering ---
 
-	/** The player's session, while its stand is still there with a disc on it and within reach; closed otherwise. */
+	/** The player's session, while its desk is still there with a disc on it and within reach; closed otherwise. */
 	private static Session session(ServerPlayer player) {
 		Session session = sessions.get(player.getUUID());
 		if (session == null) return null;
-		if (player.level() == session.level && stand(session) != null
-			&& player.distanceToSqr(Vec3.atCenterOf(session.stand)) <= REACH * REACH) {
+		if (player.level() == session.level && desk(session) != null
+			&& player.distanceToSqr(Vec3.atCenterOf(session.desk)) <= REACH * REACH) {
 			return session;
 		}
 		close(player);
 		return null;
 	}
 
-	private static BandStandBlockEntity stand(Session session) {
-		if (!session.level.hasChunkAt(session.stand)) return null;
-		return session.level.getBlockEntity(session.stand) instanceof BandStandBlockEntity stand && stand.hasDisc() ? stand : null;
+	private static MixingDeskBlockEntity desk(Session session) {
+		if (!session.level.hasChunkAt(session.desk)) return null;
+		return session.level.getBlockEntity(session.desk) instanceof MixingDeskBlockEntity desk && desk.hasDisc() ? desk : null;
 	}
 
 	private static void send(ServerPlayer player, Session session, List<ComponentUpdate> updates) {
@@ -595,8 +595,8 @@ public final class ComposeScreen {
 	private static void onGrid(ServerPlayer player, Map<String, String> data) {
 		Session session = session(player);
 		if (session == null) return;
-		BandStandBlockEntity stand = stand(session);
-		Song song = stand.song();
+		MixingDeskBlockEntity desk = desk(session);
+		Song song = desk.song();
 		Song.Track track = song.tracks[session.track];
 		int columns = columns(song);
 		int first = session.page * columns;
@@ -637,7 +637,7 @@ public final class ComposeScreen {
 					if (heard < 0) heard = key;
 				}
 			}
-			stand.setChanged();
+			desk.setChanged();
 		}
 		ComponentUpdateBuilder grid = new ComponentUpdateBuilder(GRID).prop(ComponentType.PROP_CANVAS_ACK, String.valueOf(stroke.seq()));
 		if (resend) grid.prop(ComponentType.PROP_CANVAS_PIXELS, PixelCanvas.encode(cells(song, session)));
@@ -670,7 +670,7 @@ public final class ComposeScreen {
 	private static void selectTrack(ServerPlayer player, int track) {
 		Session session = session(player);
 		if (session == null || session.mode == Mode.BROWSE) return;
-		Song song = stand(session).song();
+		Song song = desk(session).song();
 		session.track = track;
 		session.note = -1;
 		session.confirmClear = false;
@@ -684,7 +684,7 @@ public final class ComposeScreen {
 	private static void turnPage(ServerPlayer player, int by) {
 		Session session = session(player);
 		if (session == null) return;
-		Song song = stand(session).song();
+		Song song = desk(session).song();
 		int page = Math.clamp(session.page + by, 0, pages(song) - 1);
 		if (page == session.page) return;
 		session.page = page;
@@ -694,7 +694,7 @@ public final class ComposeScreen {
 	private static void setErasing(ServerPlayer player, boolean erasing) {
 		Session session = session(player);
 		if (session == null) return;
-		Song song = stand(session).song();
+		Song song = desk(session).song();
 		session.erasing = erasing;
 		send(player, session, List.of(
 			new ComponentUpdateBuilder(GRID).prop(ComponentType.PROP_CANVAS_INK, String.valueOf(ink(song, session))).build(),
@@ -705,17 +705,17 @@ public final class ComposeScreen {
 	private static void cycleTempo(ServerPlayer player) {
 		Session session = session(player);
 		if (session == null) return;
-		BandStandBlockEntity stand = stand(session);
-		stand.song().tempo = stand.song().tempo.next();
-		stand.setChanged();
-		send(player, session, List.of(new ComponentUpdateBuilder(TEMPO).props(tempoProps(stand.song())).build()));
+		MixingDeskBlockEntity desk = desk(session);
+		desk.song().tempo = desk.song().tempo.next();
+		desk.setChanged();
+		send(player, session, List.of(new ComponentUpdateBuilder(TEMPO).props(tempoProps(desk.song())).build()));
 	}
 
 	private static void cycleRange(ServerPlayer player) {
 		Session session = session(player);
 		if (session == null) return;
-		BandStandBlockEntity stand = stand(session);
-		Song song = stand.song();
+		MixingDeskBlockEntity desk = desk(session);
+		Song song = desk.song();
 		int next = Song.RANGES[0];
 		for (int range : Song.RANGES) {
 			if (range > song.range) {
@@ -724,7 +724,7 @@ public final class ComposeScreen {
 			}
 		}
 		song.range = next;
-		stand.setChanged();
+		desk.setChanged();
 		send(player, session, List.of(new ComponentUpdateBuilder(RANGE).props(rangeProps(song)).build()));
 	}
 
@@ -742,14 +742,14 @@ public final class ComposeScreen {
 	private static void turnKnob(ServerPlayer player, Knob knob, int direction) {
 		Session session = session(player);
 		if (session == null) return;
-		BandStandBlockEntity stand = stand(session);
-		Song song = stand.song();
+		MixingDeskBlockEntity desk = desk(session);
+		Song song = desk.song();
 		Song.Track track = song.tracks[session.track];
 		if (track == null || (session.note >= 0 && !knob.perNote())) return;
 		boolean madeOwn = session.note >= 0 && track.notes.get(session.note) == null;
 		Song.Knobs knobs = turning(track, session);
 		knob.set(track, knobs, knob.get(track, knobs) + direction * knob.step);
-		stand.setChanged();
+		desk.setChanged();
 		List<ComponentUpdate> updates = new ArrayList<>(knobUpdates(song, session));
 		if (madeOwn) updates.addAll(gridUpdates(song, session));
 		send(player, session, updates);
@@ -759,14 +759,14 @@ public final class ComposeScreen {
 	private static void cycleDrift(ServerPlayer player) {
 		Session session = session(player);
 		if (session == null) return;
-		BandStandBlockEntity stand = stand(session);
-		Song song = stand.song();
+		MixingDeskBlockEntity desk = desk(session);
+		Song song = desk.song();
 		Song.Track track = song.tracks[session.track];
 		if (track == null) return;
 		boolean madeOwn = session.note >= 0 && track.notes.get(session.note) == null;
 		Song.Knobs knobs = turning(track, session);
 		knobs.drift = knobs.drift.next();
-		stand.setChanged();
+		desk.setChanged();
 		List<ComponentUpdate> updates = new ArrayList<>(knobUpdates(song, session));
 		if (madeOwn) updates.addAll(gridUpdates(song, session));
 		send(player, session, updates);
@@ -782,7 +782,7 @@ public final class ComposeScreen {
 	private static void editNote(ServerPlayer player, int key) {
 		Session session = session(player);
 		if (session == null) return;
-		Song song = stand(session).song();
+		Song song = desk(session).song();
 		session.note = key;
 		session.confirmClear = false;
 		send(player, session, knobUpdates(song, session));
@@ -793,12 +793,12 @@ public final class ComposeScreen {
 	private static void resetNote(ServerPlayer player) {
 		Session session = session(player);
 		if (session == null) return;
-		BandStandBlockEntity stand = stand(session);
-		Song song = stand.song();
+		MixingDeskBlockEntity desk = desk(session);
+		Song song = desk.song();
 		Song.Track track = song.tracks[session.track];
 		if (track != null && session.note >= 0 && track.notes.containsKey(session.note)) {
 			track.notes.put(session.note, null);
-			stand.setChanged();
+			desk.setChanged();
 		}
 		List<ComponentUpdate> updates = new ArrayList<>(knobUpdates(song, session));
 		updates.addAll(gridUpdates(song, session));
@@ -808,19 +808,19 @@ public final class ComposeScreen {
 	private static void removeLayer(ServerPlayer player, int layer) {
 		Session session = session(player);
 		if (session == null) return;
-		BandStandBlockEntity stand = stand(session);
-		Song.Track track = stand.song().tracks[session.track];
+		MixingDeskBlockEntity desk = desk(session);
+		Song.Track track = desk.song().tracks[session.track];
 		if (track == null || layer >= track.layers.size()) return;
 		track.layers.remove(layer);
-		stand.setChanged();
-		send(player, session, knobUpdates(stand.song(), session));
+		desk.setChanged();
+		send(player, session, knobUpdates(desk.song(), session));
 	}
 
 	private static void clearTrack(ServerPlayer player) {
 		Session session = session(player);
 		if (session == null) return;
-		BandStandBlockEntity stand = stand(session);
-		Song song = stand.song();
+		MixingDeskBlockEntity desk = desk(session);
+		Song song = desk.song();
 		if (song.tracks[session.track] == null) return;
 		if (!session.confirmClear) {
 			session.confirmClear = true;
@@ -830,7 +830,7 @@ public final class ComposeScreen {
 		session.confirmClear = false;
 		song.tracks[session.track] = null;
 		session.note = -1;
-		stand.setChanged();
+		desk.setChanged();
 		List<ComponentUpdate> updates = new ArrayList<>(trackUpdates(song, session));
 		updates.addAll(gridUpdates(song, session));
 		updates.addAll(knobUpdates(song, session));
@@ -856,12 +856,12 @@ public final class ComposeScreen {
 			Session session = entry.getValue();
 			if (!session.playing) continue;
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-			BandStandBlockEntity stand = stand(session);
-			if (player == null || stand == null) {
+			MixingDeskBlockEntity desk = desk(session);
+			if (player == null || desk == null) {
 				session.playing = false;
 				continue;
 			}
-			Song song = stand.song();
+			Song song = desk.song();
 			int tick = session.previewTick++;
 			if (tick % song.tempo.ticks != 0) continue;
 			int step = tick / song.tempo.ticks;
@@ -885,9 +885,9 @@ public final class ComposeScreen {
 		}
 	}
 
-	/** To the composer only, from the stand. */
+	/** To the composer only, from the desk. */
 	private static void play(ServerPlayer player, Session session, ShapedSound sound, int range) {
-		PandoricalApi.playShapedTo(player, Vec3.atCenterOf(session.stand).add(0, 0.6, 0), sound, range);
+		PandoricalApi.playShapedTo(player, Vec3.atCenterOf(session.desk).add(0, 0.6, 0), sound, range);
 	}
 
 	// --- Choosing a sound ---
@@ -895,7 +895,7 @@ public final class ComposeScreen {
 	private static void showBrowser(ServerPlayer player, int forWhat) {
 		Session session = session(player);
 		if (session == null) return;
-		Song song = stand(session).song();
+		Song song = desk(session).song();
 		Song.Track track = song.tracks[session.track];
 		if (forWhat >= 0 && (track == null || forWhat > track.layers.size())) return;
 		session.mode = Mode.BROWSE;
@@ -968,7 +968,7 @@ public final class ComposeScreen {
 		if (session.category == SoundCatalog.Category.NOTES && !session.query.isBlank()) session.category = SoundCatalog.Category.ALL;
 		session.results = SoundCatalog.find(session.query, session.category);
 		session.resultPage = 0;
-		send(player, session, resultUpdates(stand(session).song(), session));
+		send(player, session, resultUpdates(desk(session).song(), session));
 	}
 
 	private static void chooseCategory(ServerPlayer player, SoundCatalog.Category category) {
@@ -977,14 +977,14 @@ public final class ComposeScreen {
 		session.category = category;
 		session.results = SoundCatalog.find(session.query, session.category);
 		session.resultPage = 0;
-		send(player, session, resultUpdates(stand(session).song(), session));
+		send(player, session, resultUpdates(desk(session).song(), session));
 	}
 
 	private static void turnResults(ServerPlayer player, int by) {
 		Session session = session(player);
 		if (session == null || session.mode != Mode.BROWSE) return;
 		session.resultPage = Math.clamp(session.resultPage + by, 0, lastResultPage(session));
-		send(player, session, resultUpdates(stand(session).song(), session));
+		send(player, session, resultUpdates(desk(session).song(), session));
 	}
 
 	private static Identifier resultAt(Session session, int row) {
@@ -1005,8 +1005,8 @@ public final class ComposeScreen {
 		if (session == null || session.mode != Mode.BROWSE) return;
 		Identifier sound = resultAt(session, row);
 		if (sound == null) return;
-		BandStandBlockEntity stand = stand(session);
-		Song song = stand.song();
+		MixingDeskBlockEntity desk = desk(session);
+		Song song = desk.song();
 		Song.Track track = song.tracks[session.track];
 		if (session.browsingFor < 0) {
 			if (track == null) song.tracks[session.track] = track = new Song.Track(sound);
@@ -1016,7 +1016,7 @@ public final class ComposeScreen {
 			if (session.browsingFor < track.layers.size()) track.layers.set(session.browsingFor, layer);
 			else if (track.layers.size() < Song.MAX_LAYERS) track.layers.add(layer);
 		}
-		stand.setChanged();
+		desk.setChanged();
 		hideBrowser(player);
 		if (track != null) play(player, session, track.sound(Song.Track.key(0, Song.MIDDLE_ROW)), song.range);
 	}
@@ -1031,7 +1031,7 @@ public final class ComposeScreen {
 	private static void hideBrowser(ServerPlayer player) {
 		Session session = session(player);
 		if (session == null) return;
-		Song song = stand(session).song();
+		Song song = desk(session).song();
 		session.mode = Mode.KNOBS;
 		List<ComponentUpdate> updates = new ArrayList<>();
 		updates.add(new ComponentUpdateBuilder(BROWSER).prop(ComponentType.PROP_VISIBLE, "false").build());
@@ -1066,8 +1066,8 @@ public final class ComposeScreen {
 	private static void sign(ServerPlayer player) {
 		Session session = session(player);
 		if (session == null) return;
-		BandStandBlockEntity stand = stand(session);
-		Song song = stand.song();
+		MixingDeskBlockEntity desk = desk(session);
+		Song song = desk.song();
 		if (session.title.isEmpty()) {
 			formError(player, session, Component.translatableWithFallback("cobble-band-justfatlard.sign.untitled", "Give your song a title first."));
 			return;
@@ -1077,8 +1077,8 @@ public final class ComposeScreen {
 			return;
 		}
 		Discs.Signed disc = new Discs.Signed(song.copy(), session.title, player.getName().getString(), UUID.randomUUID().toString(), 0);
-		stand.clear();
-		stand.popOff(session.level, Discs.signed(disc, session.level.registryAccess()));
+		desk.clear();
+		desk.popOff(session.level, Discs.signed(disc, session.level.registryAccess()));
 		close(player);
 	}
 
@@ -1091,12 +1091,12 @@ public final class ComposeScreen {
 		if (session != null) PandoricalApi.screens().close(player, session.screenId);
 	}
 
-	// --- The stand, from outside ---
+	// --- The desk, from outside ---
 
 	public static ServerPlayer composerAt(ServerLevel level, BlockPos pos) {
 		for (Map.Entry<UUID, Session> entry : sessions.entrySet()) {
 			Session session = entry.getValue();
-			if (session.level == level && session.stand.equals(pos)) {
+			if (session.level == level && session.desk.equals(pos)) {
 				ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
 				if (player != null) return player;
 			}
@@ -1104,8 +1104,8 @@ public final class ComposeScreen {
 		return null;
 	}
 
-	/** The stand is being broken: whoever is composing at it stops. */
-	public static void standGone(ServerLevel level, BlockPos pos) {
+	/** The desk is being broken: whoever is composing at it stops. */
+	public static void deskGone(ServerLevel level, BlockPos pos) {
 		ServerPlayer player = composerAt(level, pos);
 		if (player != null) close(player);
 	}

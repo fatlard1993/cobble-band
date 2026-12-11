@@ -1,7 +1,7 @@
 package justfatlard.cobble_band.gametest;
 
-import justfatlard.cobble_band.BandStandBlock;
-import justfatlard.cobble_band.BandStandBlockEntity;
+import justfatlard.cobble_band.MixingDeskBlock;
+import justfatlard.cobble_band.MixingDeskBlockEntity;
 import justfatlard.cobble_band.CobbleBand;
 import justfatlard.cobble_band.Discs;
 import justfatlard.cobble_band.Drift;
@@ -38,7 +38,7 @@ import java.util.concurrent.atomic.AtomicReference;
  *       comparator reads its length; the song ends itself; taken out, it stops.</li>
  *   <li>A redstone pulse into the jukebox starts the song again from the top.</li>
  *   <li>Copies of a song are numbered in the order they are made.</li>
- *   <li>A band stand broken gives back the disc it held: an unfinished song, or a blank disc.</li>
+ *   <li>A mixing desk broken gives back the disc it held: an unfinished song, or a blank disc.</li>
  * </ul>
  *
  * Every check runs and the failures are reported together, so one run says everything that broke.
@@ -60,7 +60,7 @@ public final class SongsWork implements FabricClientGameTest {
 			roundTrips(session);
 			jukeboxPlays(session);
 			copiesNumber(session);
-			standsGiveBack(session);
+			desksGiveBack(session);
 		});
 		if (!failures.isEmpty()) throw new AssertionError("Cobble Band:\n  " + String.join("\n  ", failures));
 	}
@@ -229,12 +229,12 @@ public final class SongsWork implements FabricClientGameTest {
 		session.onServer(server -> {
 			ServerLevel level = server.overworld();
 			BlockPos pos = session.player().blockPosition().offset(0, 0, 4);
-			level.setBlockAndUpdate(pos, CobbleBand.BAND_STAND.defaultBlockState());
-			BandStandBlockEntity stand = (BandStandBlockEntity) level.getBlockEntity(pos);
+			level.setBlockAndUpdate(pos, CobbleBand.MIXING_DESK.defaultBlockState());
+			MixingDeskBlockEntity desk = (MixingDeskBlockEntity) level.getBlockEntity(pos);
 			Discs.Signed original = new Discs.Signed(song(), "Copied", "Tester", "copied-" + level.getGameTime(), 0);
 			for (int i = 0; i < 3; i++) {
-				stand.load(new Song(SongLength.SONG));
-				BandStandBlock.copy(session.player(), level, stand, original);
+				desk.load(new Song(SongLength.SONG));
+				MixingDeskBlock.copy(session.player(), level, desk, original);
 			}
 			for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3))) {
 				Discs.Signed copy = Discs.readSigned(item.getItem());
@@ -242,8 +242,8 @@ public final class SongsWork implements FabricClientGameTest {
 				item.discard();
 			}
 			// A copy of a copy is counted with the rest
-			stand.load(new Song(SongLength.JINGLE));
-			BandStandBlock.copy(session.player(), level, stand, original.copied(2));
+			desk.load(new Song(SongLength.JINGLE));
+			MixingDeskBlock.copy(session.player(), level, desk, original.copied(2));
 			for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3))) {
 				Discs.Signed copy = Discs.readSigned(item.getItem());
 				if (copy != null) numbers.get().add(copy.copy());
@@ -256,37 +256,37 @@ public final class SongsWork implements FabricClientGameTest {
 		check(sorted.equals(List.of(1, 2, 3, 4)), "four copies of one song were numbered " + numbers.get() + ", not 1 to 4");
 	}
 
-	private void standsGiveBack(Smoke.Session session) {
+	private void desksGiveBack(Smoke.Session session) {
 		AtomicReference<String> problem = new AtomicReference<>();
 		session.onServer(server -> {
 			ServerLevel level = server.overworld();
 			BlockPos pos = session.player().blockPosition().offset(-4, 0, 0);
 			Song song = song();
 
-			level.setBlockAndUpdate(pos, CobbleBand.BAND_STAND.defaultBlockState());
-			((BandStandBlockEntity) level.getBlockEntity(pos)).load(song.copy());
+			level.setBlockAndUpdate(pos, CobbleBand.MIXING_DESK.defaultBlockState());
+			((MixingDeskBlockEntity) level.getBlockEntity(pos)).load(song.copy());
 			level.destroyBlock(pos, true);
 			Song back = null;
-			boolean standBack = false;
+			boolean deskBack = false;
 			for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2))) {
 				if (item.getItem().is(CobbleBand.UNFINISHED_SONG)) back = Discs.readUnfinished(item.getItem());
-				if (item.getItem().is(CobbleBand.BAND_STAND_ITEM)) standBack = true;
+				if (item.getItem().is(CobbleBand.MIXING_DESK_ITEM)) deskBack = true;
 				item.discard();
 			}
-			if (back == null || !back.toTag().equals(song.toTag())) problem.set("a stand broken with a song on it did not give back that song as an unfinished one");
-			else if (!standBack) problem.set("a broken band stand did not drop itself");
+			if (back == null || !back.toTag().equals(song.toTag())) problem.set("a desk broken with a song on it did not give back that song as an unfinished one");
+			else if (!deskBack) problem.set("a broken mixing desk did not drop itself");
 			if (problem.get() != null) return;
 
-			level.setBlockAndUpdate(pos, CobbleBand.BAND_STAND.defaultBlockState());
-			((BandStandBlockEntity) level.getBlockEntity(pos)).load(new Song(SongLength.TUNE));
+			level.setBlockAndUpdate(pos, CobbleBand.MIXING_DESK.defaultBlockState());
+			((MixingDeskBlockEntity) level.getBlockEntity(pos)).load(new Song(SongLength.TUNE));
 			level.destroyBlock(pos, true);
 			boolean blank = false;
 			for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2))) {
 				if (item.getItem().is(CobbleBand.BLANK_DISC)) blank = true;
-				if (item.getItem().is(CobbleBand.UNFINISHED_SONG)) problem.set("a stand broken with a disc nothing was put on gave back an unfinished song");
+				if (item.getItem().is(CobbleBand.UNFINISHED_SONG)) problem.set("a desk broken with a disc nothing was put on gave back an unfinished song");
 				item.discard();
 			}
-			if (!blank && problem.get() == null) problem.set("a stand broken with a blank disc on it did not give the blank disc back");
+			if (!blank && problem.get() == null) problem.set("a desk broken with a blank disc on it did not give the blank disc back");
 		});
 		check(problem.get() == null, String.valueOf(problem.get()));
 	}
