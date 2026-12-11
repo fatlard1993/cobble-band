@@ -1,0 +1,13 @@
+{
+  "block.cobble-band-justfatlard.band_stand": "Band Stand",
+  "item.cobble-band-justfatlard.band_stand": "Band Stand",
+  "item.cobble-band-justfatlard.blank_disc": "Blank Disc",
+  "item.cobble-band-justfatlard.unfinished_song": "Unfinished Song",
+  "item.cobble-band-justfatlard.song_disc": "Song Disc",
+  "cobble-band-justfatlard.disc.named": "\"%s\" by %s",
+  "cobble-band-justfatlard.disc.copy": "Copy #%s",
+  "cobble-band-justfatlard.song.bars_1": "A Cobble Band song, 1 bar",
+  "cobble-band-justfatlard.song.bars_2": "A Cobble Band song, 2 bars",
+  "cobble-band-justfatlard.song.bars_4": "A Cobble Band song, 4 bars",
+  "cobble-band-justfatlard.song.bars_8": "A Cobble Band song, 8 bars"
+}

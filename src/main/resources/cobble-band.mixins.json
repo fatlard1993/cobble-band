@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "justfatlard.cobble_band.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "JukeboxBlockEntityMixin",
+    "JukeboxBlockMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

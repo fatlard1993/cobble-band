@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "cobble-band-gametest",
+	"version": "1.0.0",
+	"name": "Cobble Band tests",
+	"description": "Loads the mod, joins a world, and plays songs from discs, stands and jukeboxes.",
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"justfatlard.cobble_band.gametest.SmokeTest",
+			"justfatlard.cobble_band.gametest.CreativeTabPlacing",
+			"justfatlard.cobble_band.gametest.SongsWork",
+			"justfatlard.cobble_band.gametest.Showcase"
+		]
+	},
+	"depends": {
+		"cobble-band-justfatlard": "*",
+		"fabric-client-gametest-api-v1": "*"
+	}
+}
