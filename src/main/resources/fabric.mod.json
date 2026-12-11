@@ -3,7 +3,7 @@
 	"id": "cobble-band-justfatlard",
 	"version": "${version}",
 	"name": "Cobble Band",
-	"description": "Make music from every sound in the game at a band stand, and sign it onto a disc that plays in any jukebox",
+	"description": "Make music from every sound in the game at a mixing desk, and sign it onto a disc that plays in any jukebox",
 	"authors": [
 		"justfatlard"
 	],

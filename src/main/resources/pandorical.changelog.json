@@ -1,10 +1,10 @@
 {
   "overview": [
-    "A band stand to make music from every sound in the game, step by step, and sign it onto a disc that plays in any jukebox."
+    "A mixing desk to make music from every sound in the game, step by step, and sign it onto a disc that plays in any jukebox."
   ],
   "versions": {
     "1.0.0": [
-      "A band stand and blank discs: put a disc on the stand, draw notes for up to eight tracks, each any sound in the game shaped by its knobs, and sign it into a music disc that plays in any jukebox, for everyone nearby.",
+      "A mixing desk and blank discs: put a disc on the desk, draw notes for up to eight tracks, each any sound in the game shaped by its knobs, and sign it into a music disc that plays in any jukebox, for everyone nearby.",
       "A redstone pulse into a jukebox holding a song starts it again, so a pressure plate can set one off."
     ]
   }

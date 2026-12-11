@@ -7,9 +7,9 @@ For what the mod is and how it plays, see [README.md](README.md).
 | File | What is in it |
 |---|---|
 | `CobbleBand.java` | Registration, Pandorical content sync, the creative tabs, and the events: the preview tick, disconnects, the server stopping |
-| `BandStandBlock.java` | The band stand: facing, and what each click puts on it or takes off it; copying a song |
-| `BandStandBlockEntity.java` | The disc on a stand and the song on it, and what breaking gives back |
-| `LengthScreen.java` | Choosing a song's length as its blank disc goes on the stand |
+| `MixingDeskBlock.java` | The mixing desk: facing, and what each click puts on it or takes off it; copying a song |
+| `MixingDeskBlockEntity.java` | The disc on a desk and the song on it, and what breaking gives back |
+| `LengthScreen.java` | Choosing a song's length as its blank disc goes on the desk |
 | `ComposeScreen.java` | Composing: tracks, the grid, knobs, the sound browser, the preview, leaving and signing |
 | `Song.java` | A song: its length, tempo, range, tracks, knobs and notes, kept as NBT; a note as a `ShapedSound` |
 | `SongLength.java`, `Tempo.java`, `Drift.java`, `Knob.java` | The lengths, tempos and motions a song can have, and each knob's range, step and wording |
@@ -46,4 +46,4 @@ Install server-side alongside its declared dependencies (see `fabric.mod.json`);
 
 ## Tests
 
-`./gradlew runClientGameTest -Ptest.level=full` under xvfb (or `mc-test --full cobble-band`). `SongsWork` checks a song round-trips through a disc's data and a save, a disc in a jukebox plays each note on its tick and stops when taken out, a redstone pulse starts it again, copies are numbered, and a broken stand gives its disc back. `Showcase` takes the readme's pictures with `-Ppictures`.
+`./gradlew runClientGameTest -Ptest.level=full` under xvfb (or `mc-test --full cobble-band`). `SongsWork` checks a song round-trips through a disc's data and a save, a disc in a jukebox plays each note on its tick and stops when taken out, a redstone pulse starts it again, copies are numbered, and a broken desk gives its disc back. `Showcase` takes the readme's pictures with `-Ppictures`.

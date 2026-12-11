@@ -1,7 +1,7 @@
 package justfatlard.cobble_band.gametest;
 
-import justfatlard.cobble_band.BandStandBlock;
-import justfatlard.cobble_band.BandStandBlockEntity;
+import justfatlard.cobble_band.MixingDeskBlock;
+import justfatlard.cobble_band.MixingDeskBlockEntity;
 import justfatlard.cobble_band.CobbleBand;
 import justfatlard.cobble_band.ComposeScreen;
 import justfatlard.cobble_band.Drift;
@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The pictures for the readme: a band stand beside a jukebox, the composing screen with a tune on
+ * The pictures for the readme: a mixing desk beside a jukebox, the composing screen with a tune on
  * it, and the sound browser a new track opens on.
  */
 public final class Showcase implements FabricClientGameTest {
@@ -37,36 +37,36 @@ public final class Showcase implements FabricClientGameTest {
 			TestServerConnection connection = world.getConnection();
 			Pictures.stage(context, server, Pictures.MORNING);
 
-			// Level open ground, so the stand, the note block and the jukebox all stand in view
-			BlockPos stand = server.computeOnServer(s -> {
+			// Level open ground, so the desk, the note block and the jukebox all stand in view
+			BlockPos desk = server.computeOnServer(s -> {
 				BlockPos spawn = connection.getServerPlayer().blockPosition();
 				BlockPos flat = Pictures.flattest(s.overworld(), spawn, "minecraft:plains", 320, 16);
 				BlockPos at = flat == null ? spawn : flat;
 				return Pictures.dryGround(s.overworld(), at.getX(), at.getZ(), 8);
 			});
-			if (stand == null) throw new AssertionError("no dry ground near spawn");
-			Pictures.look(server, Vec3.atBottomCenterOf(stand).add(0, 3, 6), Vec3.atCenterOf(stand));
+			if (desk == null) throw new AssertionError("no dry ground near spawn");
+			Pictures.look(server, Vec3.atBottomCenterOf(desk).add(0, 3, 6), Vec3.atCenterOf(desk));
 			Pictures.settle(context, connection);
 			server.runOnServer(s -> {
 				ServerLevel level = s.overworld();
-				Pictures.clearAround(level, stand, 6, 5);
-				level.setBlockAndUpdate(stand, CobbleBand.BAND_STAND.defaultBlockState().setValue(BandStandBlock.FACING, Direction.SOUTH));
-				level.setBlockAndUpdate(stand.east(2), Blocks.JUKEBOX.defaultBlockState());
-				level.setBlockAndUpdate(stand.west(2), Blocks.NOTE_BLOCK.defaultBlockState());
-				((BandStandBlockEntity) level.getBlockEntity(stand)).load(tune());
+				Pictures.clearAround(level, desk, 6, 5);
+				level.setBlockAndUpdate(desk, CobbleBand.MIXING_DESK.defaultBlockState().setValue(MixingDeskBlock.FACING, Direction.SOUTH));
+				level.setBlockAndUpdate(desk.east(2), Blocks.JUKEBOX.defaultBlockState());
+				level.setBlockAndUpdate(desk.west(2), Blocks.NOTE_BLOCK.defaultBlockState());
+				((MixingDeskBlockEntity) level.getBlockEntity(desk)).load(tune());
 			});
-			// Off the stand's front corner, a little above it: the music stand, the note block and the jukebox in one view
-			Vec3 subject = Vec3.atCenterOf(stand).add(0, 0.1, 0);
+			// Off the desk's front corner, a little above it: the desk's faders, the note block and the jukebox in one view
+			Vec3 subject = Vec3.atCenterOf(desk).add(0, 0.1, 0);
 			Vec3 camera = server.computeOnServer(s -> Pictures.vantage(s.overworld(), subject, 4.6, -0.4, -15));
-			if (camera == null) throw new AssertionError("nowhere near the band stand can see it");
+			if (camera == null) throw new AssertionError("nowhere near the mixing desk can see it");
 			Pictures.look(server, camera, subject);
-			Pictures.shoot(context, connection, "band-stand");
+			Pictures.shoot(context, connection, "mixing-desk");
 
 			server.runCommand("gamemode creative @a");
-			Pictures.look(server, Vec3.atBottomCenterOf(stand).add(0, 0, 2.5), Vec3.atCenterOf(stand));
+			Pictures.look(server, Vec3.atBottomCenterOf(desk).add(0, 0, 2.5), Vec3.atCenterOf(desk));
 			Pictures.settle(context, connection);
-			server.runOnServer(s -> ComposeScreen.open(connection.getServerPlayer(), s.overworld(), stand,
-				(BandStandBlockEntity) s.overworld().getBlockEntity(stand)));
+			server.runOnServer(s -> ComposeScreen.open(connection.getServerPlayer(), s.overworld(), desk,
+				(MixingDeskBlockEntity) s.overworld().getBlockEntity(desk)));
 			context.waitFor(client -> client.gui.screen() != null);
 			context.waitTicks(10);
 			Pictures.shootScreen(context, connection, "composing");
@@ -75,10 +75,10 @@ public final class Showcase implements FabricClientGameTest {
 			context.runOnClient(client -> client.gui.setScreen(null));
 			context.waitTicks(5);
 			server.runOnServer(s -> {
-				BandStandBlockEntity be = (BandStandBlockEntity) s.overworld().getBlockEntity(stand);
+				MixingDeskBlockEntity be = (MixingDeskBlockEntity) s.overworld().getBlockEntity(desk);
 				be.clear();
 				be.load(new Song(SongLength.TUNE));
-				ComposeScreen.open(connection.getServerPlayer(), s.overworld(), stand, be);
+				ComposeScreen.open(connection.getServerPlayer(), s.overworld(), desk, be);
 			});
 			context.waitFor(client -> client.gui.screen() != null);
 			context.waitTicks(10);

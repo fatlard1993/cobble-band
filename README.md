@@ -1,18 +1,18 @@
 # Cobble Band
 
-A server-side Fabric mod for making music out of the game's own sounds. Set up a band stand, put a blank disc on it, and draw notes on a grid, a track for each sound you want: any sound in the game, from a harp to a zombie's groan. Sign what you made and it comes off the stand as a music disc that plays in any jukebox, for everyone in earshot.
+A server-side Fabric mod for making music out of the game's own sounds. Set up a mixing desk, put a blank disc on it, and draw notes on a grid, a track for each sound you want: any sound in the game, from a harp to a zombie's groan. Sign what you made and it comes off the desk as a music disc that plays in any jukebox, for everyone in earshot.
 
 ## Screenshots
 
-![A band stand between a note block and a jukebox, a disc on its music stand](screenshots/band-stand.png)
+![A mixing desk between a note block and a jukebox, a disc standing in its slot](screenshots/mixing-desk.png)
 ![Composing: the tracks down the left, the notes of the harp track on the grid, and its knobs on the right](screenshots/composing.png)
 ![Choosing a sound: a search, the groups, and every sound in the game to hear or choose](screenshots/sound-browser.png)
 
 ## Making a song
 
-1. **Craft a band stand** and place it. It turns to face you.
-2. **Craft blank discs** and put one on the stand: right-click it with the disc and choose how long the song will be: a Jingle of 1 bar, a Ditty of 2, a Tune of 4 or a Song of 8. A bar is sixteen steps.
-3. **Compose**: right-click the stand with an empty hand. One player composes at a stand at a time.
+1. **Craft a mixing desk** and place it. It turns to face you.
+2. **Craft blank discs** and put one on the desk: right-click it with the disc and choose how long the song will be: a Jingle of 1 bar, a Ditty of 2, a Tune of 4 or a Song of 8. A bar is sixteen steps.
+3. **Compose**: right-click the desk with an empty hand. One player composes at a desk at a time.
 
 The first time, the screen opens on the sounds, to choose the first track's. It starts on the note block's instruments (harp, bass, bell, flute and the rest), but **every sound in the game is there**: blocks, mobs, items, the weather and the world around, music, and the rest, mods' sounds included. Search for one by name (bell, zombie, chime), narrow it to a group, and press **▶** to hear it before choosing it; only you hear it.
 
@@ -30,7 +30,7 @@ The screen then has three parts:
 
 **Right-click a note** to give that one note knobs of its own: it shows a lighter colour on the grid, and **Reset** gives it back the track's.
 
-**Leave** closes the stand with the disc still on it, to come back to. Sneak and right-click the stand with an empty hand to take the disc off. **Sign** asks for a title, up to 32 characters, then pops the disc off the stand as a music disc named for it: `"Lullaby" by Steve`. A song with no notes in it cannot be signed.
+**Leave** closes the screen with the disc still on the desk, to come back to. Sneak and right-click the desk with an empty hand to take the disc off. **Sign** asks for a title, up to 32 characters, then pops the disc off the desk as a music disc named for it: `"Lullaby" by Steve`. A song with no notes in it cannot be signed.
 
 ## Playing
 
@@ -44,22 +44,22 @@ Everyone hears it. Players with Pandorical hear the song as it was made: pitches
 
 The rest of the suite keeps to one rule about sounds: a sound that says something is there (a zombie, an explosion, a bell, a creeper's hiss) only plays where that thing really is. Cobble Band is the deliberate exception. Every sound in the game is available on purpose, mob voices and explosions included, because here a player chose to make the sound, the way they would build a fake creeper out of wool. A song is free to be a prank, a haunted house, or a trap that hisses before the floor gives way.
 
-## Breaking a band stand
+## Breaking a mixing desk
 
-The disc on it comes back: a song with anything on it as an **Unfinished Song**, which can go on any empty stand to carry on with, and a disc nothing was chosen for as a plain blank disc. An empty stand takes a blank disc or an unfinished song, never a signed one.
+The disc on it comes back: a song with anything on it as an **Unfinished Song**, which can go on any empty desk to carry on with, and a disc nothing was chosen for as a plain blank disc. An empty desk takes a blank disc or an unfinished song, never a signed one.
 
 ## Copies
 
-Right-click a stand holding a blank disc with a signed song to copy it. The blank disc is used up, whatever length it was given, and a copy comes off the stand: the same song, title and composer, marked with which copy it is. Every copy of a song, copies of copies included, is numbered in the order they were made. You keep the disc you copied.
+Right-click a desk holding a blank disc with a signed song to copy it. The blank disc is used up, whatever length it was given, and a copy comes off the desk: the same song, title and composer, marked with which copy it is. Every copy of a song, copies of copies included, is numbered in the order they were made. You keep the disc you copied.
 
 ## Recipes
 
-- **Band Stand**: three paper over a stick over a note block, a music stand on a note block.
+- **Mixing Desk**: a stone button, a lever and a stone button over planks, a note block and planks.
 - **Blank Disc**: four flint, a black dye and an amethyst shard make two.
 
 ## Pandorical
 
-Cobble Band runs server-side, and Pandorical is required: the server will not load this mod without it. Pandorical syncs the stand and the discs to connecting clients, draws the length and composing screens, and plays the shaped notes.
+Cobble Band runs server-side, and Pandorical is required: the server will not load this mod without it. Pandorical syncs the desk and the discs to connecting clients, draws the length and composing screens, and plays the shaped notes.
 
 Clients need Pandorical to compose. Songs play for every client, with or without it.
 

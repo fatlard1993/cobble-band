@@ -13,21 +13,21 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * What a band stand holds: the disc on it, and the song on the disc. A blank disc is a song with no
- * tracks yet; the song is made in place and kept here until it is signed or the stand is broken.
+ * What a mixing desk holds: the disc on it, and the song on the disc. A blank disc is a song with no
+ * tracks yet; the song is made in place and kept here until it is signed or the desk is broken.
  */
-public class BandStandBlockEntity extends BlockEntity {
+public class MixingDeskBlockEntity extends BlockEntity {
 	private Song song;
 
-	public BandStandBlockEntity(BlockPos pos, BlockState state) {
-		super(CobbleBand.BAND_STAND_BLOCK_ENTITY, pos, state);
+	public MixingDeskBlockEntity(BlockPos pos, BlockState state) {
+		super(CobbleBand.MIXING_DESK_BLOCK_ENTITY, pos, state);
 	}
 
 	public boolean hasDisc() {
 		return song != null;
 	}
 
-	/** The song on the stand, edited in place: call {@link #setChanged} after. */
+	/** The song on the desk, edited in place: call {@link #setChanged} after. */
 	public Song song() {
 		return song;
 	}
@@ -63,23 +63,23 @@ public class BandStandBlockEntity extends BlockEntity {
 	private void showDisc(boolean disc) {
 		if (level == null || level.isClientSide()) return;
 		BlockState state = getBlockState();
-		if (state.hasProperty(BandStandBlock.DISC) && state.getValue(BandStandBlock.DISC) != disc) {
-			level.setBlock(worldPosition, state.setValue(BandStandBlock.DISC, disc), Block.UPDATE_ALL);
+		if (state.hasProperty(MixingDeskBlock.DISC) && state.getValue(MixingDeskBlock.DISC) != disc) {
+			level.setBlock(worldPosition, state.setValue(MixingDeskBlock.DISC, disc), Block.UPDATE_ALL);
 		}
 	}
 
-	/** A finished disc comes off the stand toward whoever is in front of it. */
+	/** A finished disc comes off the desk toward whoever is in front of it. */
 	public void popOff(ServerLevel level, ItemStack disc) {
-		Block.popResourceFromFace(level, worldPosition, getBlockState().getValue(BandStandBlock.FACING), disc);
+		Block.popResourceFromFace(level, worldPosition, getBlockState().getValue(MixingDeskBlock.FACING), disc);
 		level.playSound(null, worldPosition, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.2F);
 	}
 
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		if (!(level instanceof ServerLevel server)) return;
-		ComposeScreen.standGone(server, pos);
+		ComposeScreen.deskGone(server, pos);
 		if (song == null) return;
-		// Not takeDisc: the stand is going, and must not be set again while it goes
+		// Not takeDisc: the desk is going, and must not be set again while it goes
 		ItemStack disc = isUntouched() ? new ItemStack(CobbleBand.BLANK_DISC) : Discs.unfinished(song);
 		song = null;
 		Block.popResource(server, pos, disc);

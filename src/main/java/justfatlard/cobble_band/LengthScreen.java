@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * How long a song will be, chosen as its blank disc goes on the stand: every length at once, each
+ * How long a song will be, chosen as its blank disc goes on the desk: every length at once, each
  * drawn as its bars, one press to choose. The disc is only taken once a length is chosen, so
  * backing out costs nothing.
  */
@@ -39,7 +39,7 @@ public final class LengthScreen {
 	private static final int HEIGHT = TOP + BUTTON_HEIGHT + PAD + 12;
 	private static final double REACH = 8.0;
 
-	private record Pending(ServerLevel level, BlockPos stand, InteractionHand hand, String screenId) {}
+	private record Pending(ServerLevel level, BlockPos desk, InteractionHand hand, String screenId) {}
 
 	private static final Map<UUID, Pending> pending = new HashMap<>();
 
@@ -59,7 +59,7 @@ public final class LengthScreen {
 		pending.clear();
 	}
 
-	public static void open(ServerPlayer player, ServerLevel level, BlockPos stand, InteractionHand hand) {
+	public static void open(ServerPlayer player, ServerLevel level, BlockPos desk, InteractionHand hand) {
 		ScreenBuilder screen = new ScreenBuilder(TYPE).size(WIDTH, HEIGHT).title("Blank Disc");
 		screen.panel("frame", 0, 0, WIDTH, HEIGHT, Map.of());
 		screen.text("heading", PAD, PAD, Map.of(
@@ -102,7 +102,7 @@ public final class LengthScreen {
 				"A bar is sixteen steps.").getString(),
 			ComponentType.PROP_COLOR, "#606060"));
 
-		pending.put(player.getUUID(), new Pending(level, stand.immutable(), hand, screen.screenId()));
+		pending.put(player.getUUID(), new Pending(level, desk.immutable(), hand, screen.screenId()));
 		PandoricalApi.screens().open(player, screen.build());
 	}
 
@@ -114,24 +114,24 @@ public final class LengthScreen {
 		Pending asked = pending.remove(player.getUUID());
 		if (asked == null) return;
 		PandoricalApi.screens().close(player, asked.screenId());
-		if (player.level() != asked.level() || player.distanceToSqr(Vec3.atCenterOf(asked.stand())) > REACH * REACH) return;
-		if (!(asked.level().getBlockEntity(asked.stand()) instanceof BandStandBlockEntity stand)) return;
-		if (stand.hasDisc()) {
-			player.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.stand.occupied",
-				"This stand already holds a disc. Sneak and right-click with an empty hand to take it off."));
+		if (player.level() != asked.level() || player.distanceToSqr(Vec3.atCenterOf(asked.desk())) > REACH * REACH) return;
+		if (!(asked.level().getBlockEntity(asked.desk()) instanceof MixingDeskBlockEntity desk)) return;
+		if (desk.hasDisc()) {
+			player.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.desk.occupied",
+				"This desk already holds a disc. Sneak and right-click with an empty hand to take it off."));
 			return;
 		}
 		ItemStack disc = discIn(player, asked.hand());
 		if (disc == null) {
 			player.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.length.no_disc",
-				"You need a blank disc in hand to put on the stand."));
+				"You need a blank disc in hand to put on the desk."));
 			return;
 		}
 		disc.consume(1, player);
-		stand.load(new Song(length));
-		asked.level().playSound(null, asked.stand(), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, 1.0F);
+		desk.load(new Song(length));
+		asked.level().playSound(null, asked.desk(), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, 1.0F);
 		player.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.length.loaded",
-			"Disc on the stand. Right-click it with an empty hand to compose."));
+			"Disc on the desk. Right-click it with an empty hand to compose."));
 	}
 
 	/** The disc the player clicked with, or any other they are still holding. */

@@ -3,7 +3,7 @@
 	"id": "cobble-band-gametest",
 	"version": "1.0.0",
 	"name": "Cobble Band tests",
-	"description": "Loads the mod, joins a world, and plays songs from discs, stands and jukeboxes.",
+	"description": "Loads the mod, joins a world, and plays songs from discs, desks and jukeboxes.",
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {

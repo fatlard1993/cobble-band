@@ -31,23 +31,27 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Map;
+
 /**
- * A band stand: a note block with a music stand on it, facing whoever placed it. It holds one disc.
+ * A mixing desk: faders and knobs on a sloped panel, facing whoever placed it. It holds one disc.
  *
  * <ul>
- *   <li>Blank disc: onto an empty stand, at a length chosen from a screen.</li>
- *   <li>Unfinished song: onto an empty stand, to carry on with.</li>
- *   <li>Signed disc: copied onto the blank disc the stand holds.</li>
+ *   <li>Blank disc: onto an empty desk, at a length chosen from a screen.</li>
+ *   <li>Unfinished song: onto an empty desk, to carry on with.</li>
+ *   <li>Signed disc: copied onto the blank disc the desk holds.</li>
  *   <li>Empty hand: compose. Sneaking, take the disc off.</li>
  * </ul>
  */
-public class BandStandBlock extends Block implements EntityBlock {
+public class MixingDeskBlock extends Block implements EntityBlock {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final BooleanProperty DISC = BooleanProperty.create("disc");
 
-	private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 8, 16), Block.box(2, 8, 2, 14, 15, 14));
+	/** Facing north: the desk low at the front, its meters and disc slot standing up along the back. */
+	private static final Map<Direction, VoxelShape> SHAPES =
+		Shapes.rotateHorizontal(Shapes.or(Block.box(0, 0, 0, 16, 9, 16), Block.box(0, 9, 12, 16, 16, 16)));
 
-	public BandStandBlock(Properties properties) {
+	public MixingDeskBlock(Properties properties) {
 		super(properties);
 		registerDefaultState(getStateDefinition().any().setValue(FACING, Direction.NORTH).setValue(DISC, false));
 	}
@@ -59,7 +63,7 @@ public class BandStandBlock extends Block implements EntityBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return SHAPE;
+		return SHAPES.get(state.getValue(FACING));
 	}
 
 	@Override
@@ -79,7 +83,7 @@ public class BandStandBlock extends Block implements EntityBlock {
 
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-		return new BandStandBlockEntity(pos, state);
+		return new MixingDeskBlockEntity(pos, state);
 	}
 
 	@Override
@@ -88,20 +92,20 @@ public class BandStandBlock extends Block implements EntityBlock {
 		boolean handled = stack.is(CobbleBand.BLANK_DISC) || stack.is(CobbleBand.UNFINISHED_SONG) || stack.is(CobbleBand.SONG_DISC);
 		if (!handled) return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer composer)) return InteractionResult.SUCCESS;
-		if (!(server.getBlockEntity(pos) instanceof BandStandBlockEntity stand)) return InteractionResult.PASS;
+		if (!(server.getBlockEntity(pos) instanceof MixingDeskBlockEntity desk)) return InteractionResult.PASS;
 
 		if (stack.is(CobbleBand.SONG_DISC)) {
-			copy(composer, server, stand, Discs.readSigned(stack));
+			copy(composer, server, desk, Discs.readSigned(stack));
 			return InteractionResult.CONSUME;
 		}
-		if (stand.hasDisc()) {
-			composer.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.stand.occupied",
-				"This stand already holds a disc. Sneak and right-click with an empty hand to take it off."));
+		if (desk.hasDisc()) {
+			composer.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.desk.occupied",
+				"This desk already holds a disc. Sneak and right-click with an empty hand to take it off."));
 			return InteractionResult.CONSUME;
 		}
 		Song unfinished = Discs.readUnfinished(stack);
 		if (unfinished != null) {
-			stand.load(unfinished);
+			desk.load(unfinished);
 			stack.consume(1, player);
 			server.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, 1.0F);
 			return InteractionResult.SUCCESS_SERVER;
@@ -117,44 +121,44 @@ public class BandStandBlock extends Block implements EntityBlock {
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer composer)) return InteractionResult.SUCCESS;
-		if (!(server.getBlockEntity(pos) instanceof BandStandBlockEntity stand)) return InteractionResult.PASS;
-		if (!stand.hasDisc()) {
-			composer.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.stand.empty",
-				"Put a blank disc on the stand first."));
+		if (!(server.getBlockEntity(pos) instanceof MixingDeskBlockEntity desk)) return InteractionResult.PASS;
+		if (!desk.hasDisc()) {
+			composer.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.desk.empty",
+				"Put a blank disc on the desk first."));
 			return InteractionResult.SUCCESS_SERVER;
 		}
 		if (player.isSecondaryUseActive()) {
 			if (ComposeScreen.composerAt(server, pos) != null) {
-				composer.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.stand.busy_take",
+				composer.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.desk.busy_take",
 					"Somebody is composing on this disc."));
 				return InteractionResult.SUCCESS_SERVER;
 			}
-			ItemStack disc = stand.takeDisc();
+			ItemStack disc = desk.takeDisc();
 			if (!player.getInventory().add(disc)) player.drop(disc, false, net.minecraft.util.Prediction.SERVER_ONLY);
 			server.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, 0.8F);
 			return InteractionResult.SUCCESS_SERVER;
 		}
-		if (!needsPandorical(composer)) ComposeScreen.open(composer, server, pos, stand);
+		if (!needsPandorical(composer)) ComposeScreen.open(composer, server, pos, desk);
 		return InteractionResult.SUCCESS_SERVER;
 	}
 
 	/**
 	 * A signed disc held to a blank one is copied onto it: the blank disc is spent, whatever length
-	 * it was given, and the copy comes off the stand numbered among the song's copies. The disc held
+	 * it was given, and the copy comes off the desk numbered among the song's copies. The disc held
 	 * is kept.
 	 */
-	public static void copy(ServerPlayer player, ServerLevel level, BandStandBlockEntity stand, Discs.Signed original) {
+	public static void copy(ServerPlayer player, ServerLevel level, MixingDeskBlockEntity desk, Discs.Signed original) {
 		if (original == null) return;
-		if (!stand.hasDisc()) {
+		if (!desk.hasDisc()) {
 			player.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.copy.no_disc",
-				"Put a blank disc on the stand to copy this song onto."));
-		} else if (!stand.isUntouched()) {
+				"Put a blank disc on the desk to copy this song onto."));
+		} else if (!desk.isUntouched()) {
 			player.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.copy.not_blank",
 				"A copy needs a blank disc."));
 		} else {
-			stand.clear();
+			desk.clear();
 			int number = CopyCounts.next(level.getServer(), original);
-			stand.popOff(level, Discs.signed(original.copied(number), level.registryAccess()));
+			desk.popOff(level, Discs.signed(original.copied(number), level.registryAccess()));
 			player.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.copy.made",
 				"Copy #%s of \"%s\".", number, original.title()));
 		}

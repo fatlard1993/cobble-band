@@ -3,8 +3,8 @@
 
 The discs are vanilla's music disc 13 with its label repainted: grey for a blank disc, half
 amethyst for an unfinished song, amethyst for a signed one, the colours cut from the vanilla
-amethyst shard. The band stand's sheet music is drawn here, five staff lines and a few notes on
-paper the colour of vanilla's paper. The icon is the signed disc at seven screen pixels to a
+amethyst shard. The mixing desk's panel and back are drawn here: five channels of knob
+and fader, four level meters, and the slot a disc stands in. The icon is the signed disc at seven screen pixels to a
 texture pixel, with vanilla's note particle above it, gold, at six, and a dark rim so it holds
 at 32px.
 
@@ -225,25 +225,43 @@ def disc(primary, secondary, half=False):
     return out
 
 
-def sheet():
-    """Sheet music on paper: five staff lines, notes on them, a darker edge."""
-    paper = (236, 226, 196, 255)
-    edge = (205, 192, 160, 255)
-    ink = (58, 48, 40, 255)
-    out = [[paper for _ in range(16)] for _ in range(16)]
+def panel():
+    """The desk's sloped panel, front edge at the top: five channels, each a fader in its slot below a coloured knob."""
+    face = (46, 46, 52, 255)
+    rim = (28, 28, 32, 255)
+    slot = (14, 14, 16, 255)
+    cap = (206, 206, 212, 255)
+    cap_line = (120, 120, 128, 255)
+    knobs = ((214, 72, 64), (232, 190, 64), (96, 196, 92), (84, 140, 220), (224, 224, 224))
+    out = [[face for _ in range(16)] for _ in range(16)]
     for i in range(16):
-        out[0][i] = out[15][i] = out[i][0] = out[i][15] = edge
-    for line in (4, 6, 8, 10, 12):
-        for x in range(1, 15):
-            out[line][x] = (120, 108, 92, 255)
-    # Note heads, two pixels wide, with stems up
-    for x, y in ((2, 11), (5, 9), (8, 7), (11, 9)):
+        out[0][i] = out[15][i] = out[i][0] = out[i][15] = rim
+    for channel, (x, level) in enumerate(((1, 5), (4, 2), (7, 7), (10, 4), (13, 6))):
         for dx in (0, 1):
-            out[y][x + dx] = ink
-            out[y + 1][x + dx] = ink
-        for sy in range(y - 4, y):
-            out[sy][x + 1] = ink
-    out[3][9] = out[3][10] = ink
+            out[12][x + dx] = out[13][x + dx] = knobs[channel] + (255,)
+        for y in range(2, 10):
+            out[y][x] = out[y][x + 1] = slot
+        out[level][x] = out[level][x + 1] = cap
+        out[level + 1][x] = out[level + 1][x + 1] = cap_line
+    return out
+
+
+def meters():
+    """The desk's back: level meters on its front, rows 0 to 6, and the disc slot on its top, rows 8 to 11."""
+    out = [[(24, 24, 28, 255) for _ in range(16)] for _ in range(16)]
+    for i in range(16):
+        out[0][i] = out[6][i] = (14, 14, 16, 255)
+    lit = {1: (232, 64, 56), 2: (236, 200, 60), 3: (90, 210, 90), 4: (90, 210, 90), 5: (90, 210, 90)}
+    for x, level in ((2, 3), (5, 1), (9, 2), (12, 4)):
+        for row, colour in lit.items():
+            on = row >= level
+            px = colour if on else tuple(c // 4 for c in colour)
+            out[row][x] = out[row][x + 1] = px + (255,)
+    for y in range(8, 12):
+        for x in range(16):
+            out[y][x] = (40, 40, 46, 255)
+    for x in range(3, 13):
+        out[9][x] = out[10][x] = (10, 10, 12, 255)
     return out
 
 
@@ -286,8 +304,9 @@ def main():
     write_png(os.path.join(ASSETS, "textures/item/blank_disc.png"), blank_disc)
     write_png(os.path.join(ASSETS, "textures/item/unfinished_song.png"), unfinished)
     write_png(os.path.join(ASSETS, "textures/item/song_disc.png"), song)
-    write_png(os.path.join(ASSETS, "textures/block/band_stand_sheet.png"), sheet())
-    write_png(os.path.join(ASSETS, "textures/block/band_stand_disc.png"), song)
+    write_png(os.path.join(ASSETS, "textures/block/mixing_desk_panel.png"), panel())
+    write_png(os.path.join(ASSETS, "textures/block/mixing_desk_meters.png"), meters())
+    write_png(os.path.join(ASSETS, "textures/block/mixing_desk_disc.png"), song)
 
     icon = blank(128, 128)
     # The disc's pixels sit in rows 3 to 12 and columns 0 to 14: seven to a pixel is 105 by 70

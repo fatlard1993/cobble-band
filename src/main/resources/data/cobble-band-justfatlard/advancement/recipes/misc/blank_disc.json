@@ -17,11 +17,11 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_band_stand": {
+    "has_mixing_desk": {
       "conditions": {
         "items": [
           {
-            "items": "cobble-band-justfatlard:band_stand"
+            "items": "cobble-band-justfatlard:mixing_desk"
           }
         ]
       },
@@ -32,7 +32,7 @@
     [
       "has_the_recipe",
       "has_amethyst_shard",
-      "has_band_stand"
+      "has_mixing_desk"
     ]
   ],
   "rewards": {

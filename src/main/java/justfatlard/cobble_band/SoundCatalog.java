@@ -51,7 +51,7 @@ public final class SoundCatalog {
 		}
 	}
 
-	/** The note block's instruments: what a band stand opens on, and named for the instrument alone. */
+	/** The note block's instruments: what a mixing desk opens on, and named for the instrument alone. */
 	private static final String NOTE_BLOCK = "block.note_block.";
 
 	private static List<Identifier> all;

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "cobble-band-justfatlard:band_stand"
+        "recipes": "cobble-band-justfatlard:mixing_desk"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "cobble-band-justfatlard:band_stand"
+      "cobble-band-justfatlard:mixing_desk"
     ]
   }
 }

@@ -9,10 +9,10 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "cobble-band-justfatlard:band_stand"
+          "name": "cobble-band-justfatlard:mixing_desk"
         }
       ]
     }
   ],
-  "random_sequence": "cobble-band-justfatlard:blocks/band_stand"
+  "random_sequence": "cobble-band-justfatlard:blocks/mixing_desk"
 }
