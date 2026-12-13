@@ -14,6 +14,8 @@ A server-side Fabric mod for making music out of the game's own sounds. Set up a
 2. **Craft blank discs** and put one on the desk: right-click it with the disc and choose how long the song will be: a Jingle of 1 bar, a Ditty of 2, a Tune of 4 or a Song of 8. A bar is sixteen steps.
 3. **Compose**: right-click the desk with an empty hand. One player composes at a desk at a time.
 
+While you are at the desk, everything else goes quiet: the world, the weather, mobs, music and other jukeboxes are hushed, so you hear only what you are writing. They come back as soon as you leave the screen.
+
 The first time, the screen opens on the sounds, to choose the first track's. It starts on the note block's instruments (harp, bass, bell, flute and the rest), but **every sound in the game is there**: blocks, mobs, items, the weather and the world around, music, and the rest, mods' sounds included. Search for one by name (bell, zombie, chime), narrow it to a group, and press **▶** to hear it before choosing it; only you hear it.
 
 The screen then has three parts:

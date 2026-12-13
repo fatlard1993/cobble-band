@@ -60,7 +60,7 @@ public final class LengthScreen {
 	}
 
 	public static void open(ServerPlayer player, ServerLevel level, BlockPos desk, InteractionHand hand) {
-		ScreenBuilder screen = new ScreenBuilder(TYPE).size(WIDTH, HEIGHT).title("Blank Disc");
+		ScreenBuilder screen = new ScreenBuilder(TYPE).size(WIDTH, HEIGHT).title("Blank Disc").hushOtherSounds();
 		screen.panel("frame", 0, 0, WIDTH, HEIGHT, Map.of());
 		screen.text("heading", PAD, PAD, Map.of(
 			ComponentType.PROP_TEXT, Component.translatableWithFallback("cobble-band-justfatlard.length.heading",

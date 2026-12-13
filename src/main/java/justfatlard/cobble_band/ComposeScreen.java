@@ -200,7 +200,8 @@ public final class ComposeScreen {
 			return;
 		}
 		Song song = desk.song();
-		ScreenBuilder screen = new ScreenBuilder(TYPE).size(WIDTH, HEIGHT).title("Mixing Desk");
+		// Heard over nothing: the previews go to the composer alone (playShapedTo), which the hush lets through
+		ScreenBuilder screen = new ScreenBuilder(TYPE).size(WIDTH, HEIGHT).title("Mixing Desk").hushOtherSounds();
 		Session session = new Session(level, pos.immutable(), screen.screenId());
 		for (int t = 0; t < Song.MAX_TRACKS; t++) {
 			if (song.tracks[t] != null) {
