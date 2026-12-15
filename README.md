@@ -1,8 +1,6 @@
 # Cobble Band
 
-A server-side Fabric mod for making music out of the game's own sounds. Set up a mixing desk, put a blank disc on it, and draw notes on a grid, a track for each sound you want: any sound in the game, from a harp to a zombie's groan. Sign what you made and it comes off the desk as a music disc that plays in any jukebox, for everyone in earshot.
-
-## Screenshots
+Make music out of the game's own sounds. Set up a mixing desk, put a blank disc on it, and draw notes on a grid, a track for each sound you want: any sound in the game, from a harp to a zombie's groan. Sign what you made and it comes off the desk as a music disc that plays in any jukebox, for everyone in earshot.
 
 ![A mixing desk between a note block and a jukebox, a disc standing in its slot](screenshots/mixing-desk.png)
 ![Composing: the tracks down the left, the notes of the harp track on the grid, and its knobs on the right](screenshots/composing.png)
@@ -40,7 +38,7 @@ Put a signed disc in a jukebox and it plays, from the jukebox, to everyone withi
 
 **A redstone pulse into a jukebox holding a song starts it again from the top**, whether it was playing or had finished. A pressure plate by a jukebox makes a doorbell, a fanfare for a door, or a trap.
 
-Everyone hears it. Players with Pandorical hear the song as it was made: pitches past the game's usual half to double, the tone, the slices, the swells and fades, the motion and the layers, played under their Jukebox/Note Blocks volume. Players without it hear each note plainly, at the nearest pitch the game can play.
+Everyone hears it as it was made: pitches past the game's usual half to double, the tone, the slices, the swells and fades, the motion and the layers, played under their Jukebox/Note Blocks volume.
 
 ## Every sound means a player chose it
 
@@ -59,16 +57,18 @@ Right-click a desk holding a blank disc with a signed song to copy it. The blank
 - **Mixing Desk**: a stone button, a lever and a stone button over planks, a note block and planks.
 - **Blank Disc**: four flint, a black dye and an amethyst shard make two.
 
-## Pandorical
+## For server owners
+
+### Pandorical
 
 Cobble Band runs server-side, and Pandorical is required: the server will not load this mod without it. Pandorical syncs the desk and the discs to connecting clients, draws the length and composing screens, and plays the shaped notes.
 
-Clients need Pandorical to compose. Songs play for every client, with or without it.
+Clients need Pandorical to join: the desk and the discs are new to the game. A player who gets in without it, such as a Bedrock player through [Pandorical Geyser](https://github.com/fatlard1993/pandorical-geyser), cannot compose, and hears each note of a song plainly, at the nearest pitch the game can play.
 
-## Development
+### Development
 
 Installing is in [DEVELOPMENT.md](DEVELOPMENT.md). It targets the versions in this mod's `gradle.properties`.
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
