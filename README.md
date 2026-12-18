@@ -1,6 +1,6 @@
 # Cobble Band
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/cobble-band"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/cobble-band"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 Make music out of the game's own sounds. Set up a mixing desk, put a blank disc on it, and draw notes on a grid, a track for each sound you want: any sound in the game, from a harp to a zombie's groan. Sign what you made and it comes off the desk as a music disc that plays in any jukebox, for everyone in earshot.
 
