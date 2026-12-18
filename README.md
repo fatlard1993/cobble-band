@@ -11,7 +11,7 @@ Make music out of the game's own sounds. Set up a mixing desk, put a blank disc 
 ## Making a song
 
 1. **Craft a mixing desk** and place it. It turns to face you.
-2. **Craft blank discs** and put one on the desk: right-click it with the disc and choose how long the song will be: a Jingle of 1 bar, a Ditty of 2, a Tune of 4 or a Song of 8. A bar is sixteen steps.
+2. **Craft blank discs** and right-click the desk with one to put it on, then choose how long the song will be: a Jingle of 1 bar, a Ditty of 2, a Tune of 4 or a Song of 8. A bar is sixteen steps.
 3. **Compose**: right-click the desk with an empty hand. One player composes at a desk at a time.
 
 While you are at the desk, everything else goes quiet: the world, the weather, mobs, music and other jukeboxes are hushed, so you hear only what you are writing. They come back as soon as you leave the screen.
@@ -63,7 +63,7 @@ Right-click a desk holding a blank disc with a signed song to copy it. The blank
 
 ### Pandorical
 
-Cobble Band runs server-side, and Pandorical is required: the server will not load this mod without it. Pandorical syncs the desk and the discs to connecting clients, draws the length and composing screens, and plays the shaped notes.
+Cobble Band runs server-side, and needs [Fabric API](https://modrinth.com/mod/fabric-api) and [Pandorical](https://github.com/fatlard1993/pandorical) there: the server will not load it without them. Pandorical syncs the desk and the discs to connecting clients, draws the length and composing screens, and plays the shaped notes.
 
 Clients need Pandorical to join: the desk and the discs are new to the game. A player who gets in without it, such as a Bedrock player through [Pandorical Geyser](https://github.com/fatlard1993/pandorical-geyser), cannot compose, and hears each note of a song plainly, at the nearest pitch the game can play.
 
