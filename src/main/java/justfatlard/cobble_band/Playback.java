@@ -43,8 +43,8 @@ public final class Playback {
 		if (step < 0 || step >= song.steps()) return;
 		for (Song.Track track : song.tracks) {
 			if (track == null) continue;
-			for (Map.Entry<Integer, Song.Knobs> note : track.notes.subMap(Song.Track.key(step, 0), Song.Track.key(step + 1, 0)).entrySet()) {
-				play.accept(track.sound(note.getKey()));
+			for (Map.Entry<Integer, Song.Note> note : track.notes.subMap(Song.Track.key(step, 0), Song.Track.key(step + 1, 0)).entrySet()) {
+				play.accept(track.sound(note.getKey(), song.tempo));
 			}
 		}
 	}

@@ -15,8 +15,9 @@ import java.util.TreeMap;
  * A song as it is made and kept: so many bars of sixteen steps, a tempo, how far it is heard, and
  * up to eight tracks, each one of the game's sounds with its knobs and the notes it plays.
  *
- * <p>A note sits on a step and a row of the grid, the rows a semitone apart, the middle one the
- * track's own pitch. It plays with its track's knobs unless it has its own.
+ * <p>A note starts on a step and a row of the grid, the rows a semitone apart, the middle one the
+ * track's own pitch, and is held for one step or more. It plays with its track's knobs unless it has
+ * its own.
  */
 public final class Song {
 	public static final int STEPS_PER_BAR = 16;
@@ -29,6 +30,8 @@ public final class Song {
 	public static final int MAX_NOTES = 2048;
 	public static final int[] RANGES = {16, 32, 48, 64, 96, 128};
 	public static final int DEFAULT_RANGE = 64;
+	/** Seconds a held note fades over at its end, so it stops without a click. */
+	static final float HELD_FADE = 0.05F;
 
 	public final SongLength length;
 	public Tempo tempo = Tempo.MODERATO;
@@ -132,6 +135,24 @@ public final class Song {
 		}
 	}
 
+	/**
+	 * One note. A note one step long rings for as long as its sound does; a longer one is held for
+	 * its steps and stops at its end.
+	 *
+	 * @param own its own knobs, or null for its track's
+	 */
+	public record Note(int steps, Knobs own) {
+		public static final Note PLAIN = new Note(1, null);
+
+		public Note withSteps(int steps) {
+			return new Note(steps, own);
+		}
+
+		public Note withOwn(Knobs own) {
+			return new Note(steps, own);
+		}
+	}
+
 	/** Another sound stacked into a track's voice, so many semitones from it. */
 	public record Layer(Identifier sound, int semitones) {}
 
@@ -141,8 +162,8 @@ public final class Song {
 		public int transpose;
 		public Knobs knobs = new Knobs();
 		public final List<Layer> layers = new ArrayList<>();
-		/** Each note by {@link #key}: its own knobs, or null for the track's. */
-		public final java.util.NavigableMap<Integer, Knobs> notes = new TreeMap<>();
+		/** Each note by the {@link #key} of the step it starts on. */
+		public final java.util.NavigableMap<Integer, Note> notes = new TreeMap<>();
 
 		public Track(Identifier sound) {
 			this.sound = sound;
@@ -160,25 +181,41 @@ public final class Song {
 			return key % ROWS;
 		}
 
-		public boolean has(int step, int row) {
-			return notes.containsKey(key(step, row));
+		/** The key of the note sounding on this step and row, started there or held over it, or -1 for none. */
+		public int noteOver(int step, int row) {
+			for (int start = step; start >= 0; start--) {
+				Note note = notes.get(key(start, row));
+				if (note != null) return start + note.steps() > step ? key(start, row) : -1;
+			}
+			return -1;
 		}
 
 		/** The knobs a note plays with: its own, or its track's. */
 		public Knobs knobsAt(int key) {
-			Knobs own = notes.get(key);
-			return own != null ? own : knobs;
+			Note note = notes.get(key);
+			return note != null && note.own() != null ? note.own() : knobs;
 		}
 
-		/** The note at a key as a sound to play. */
-		public ShapedSound sound(int key) {
+		/**
+		 * The note at a key as a sound to play. One held past its step is cut at its end, sooner if
+		 * its Length knob says so, and fades over its last tick unless it has a Fade of its own.
+		 */
+		public ShapedSound sound(int key, Tempo tempo) {
 			Knobs k = knobsAt(key);
+			Note note = notes.getOrDefault(key, Note.PLAIN);
+			float length = k.length / 100.0F;
+			float release = k.release / 100.0F;
+			if (note.steps() > 1) {
+				float held = note.steps() * tempo.ticks / 20.0F;
+				length = length > 0 ? Math.min(length, held) : held;
+				release = release > 0 ? Math.min(release, length) : HELD_FADE;
+			}
 			float semis = transpose + semitones(rowOf(key)) + k.fine / 100.0F;
 			List<ShapedSound.Layer> stacked = new ArrayList<>();
 			for (Layer layer : layers) stacked.add(new ShapedSound.Layer(layer.sound(), 1.0F, (float) Math.pow(2, layer.semitones() / 12.0), 0));
 			Drift d = k.drift;
 			return new ShapedSound(sound, k.volume / 100.0F, (float) Math.pow(2, semis / 12.0), k.treble(), k.bass(),
-				k.start / 100.0F, k.length / 100.0F, k.attack / 100.0F, k.release / 100.0F,
+				k.start / 100.0F, length, k.attack / 100.0F, release,
 				d.mx, d.my, d.mz, d.orbit, d.spin, stacked);
 		}
 
@@ -195,19 +232,25 @@ public final class Song {
 				stacked.add(one);
 			}
 			if (!stacked.isEmpty()) tag.put("layers", stacked);
-			// Plain notes as a list of keys; notes with knobs of their own each beside theirs
+			// Notes with the track's knobs as a list of keys, and their steps beside them when any is
+			// held; notes with knobs of their own each beside theirs
 			List<Integer> plain = new ArrayList<>();
+			List<Integer> plainSteps = new ArrayList<>();
 			ListTag own = new ListTag();
-			for (Map.Entry<Integer, Knobs> note : notes.entrySet()) {
-				if (note.getValue() == null) {
+			for (Map.Entry<Integer, Note> note : notes.entrySet()) {
+				Note n = note.getValue();
+				if (n.own() == null) {
 					plain.add(note.getKey());
+					plainSteps.add(n.steps());
 				} else {
-					CompoundTag one = note.getValue().toTag();
+					CompoundTag one = n.own().toTag();
 					one.putInt("at", note.getKey());
+					if (n.steps() > 1) one.putInt("steps", n.steps());
 					own.add(one);
 				}
 			}
 			tag.putIntArray("notes", plain.stream().mapToInt(Integer::intValue).toArray());
+			if (plainSteps.stream().anyMatch(steps -> steps > 1)) tag.putIntArray("steps", plainSteps.stream().mapToInt(Integer::intValue).toArray());
 			if (!own.isEmpty()) tag.put("own", own);
 			return tag;
 		}
@@ -224,15 +267,38 @@ public final class Song {
 				if (layered != null) track.layers.add(new Layer(layered, Math.clamp(one.getIntOr("semitones", 0), -24, 24)));
 			}
 			int limit = steps * ROWS;
-			for (int key : tag.getIntArray("notes").orElse(new int[0])) {
-				if (key >= 0 && key < limit) track.notes.put(key, null);
+			int[] keys = tag.getIntArray("notes").orElse(new int[0]);
+			int[] held = tag.getIntArray("steps").orElse(new int[0]);
+			for (int i = 0; i < keys.length; i++) {
+				if (keys[i] >= 0 && keys[i] < limit) track.notes.put(keys[i], new Note(i < held.length ? held[i] : 1, null));
 			}
 			for (Tag each : tag.getListOrEmpty("own")) {
 				if (!(each instanceof CompoundTag one)) continue;
 				int key = one.getIntOr("at", -1);
-				if (key >= 0 && key < limit) track.notes.put(key, Knobs.fromTag(one));
+				if (key >= 0 && key < limit) track.notes.put(key, new Note(one.getIntOr("steps", 1), Knobs.fromTag(one)));
 			}
+			track.unoverlap(steps);
 			return track;
+		}
+
+		/**
+		 * Every note held to at least one step, within the song, and short of the next note on its
+		 * row: what a screen can draw, whatever was kept.
+		 */
+		void unoverlap(int songSteps) {
+			for (Map.Entry<Integer, Note> entry : notes.entrySet()) {
+				int start = stepOf(entry.getKey());
+				int row = rowOf(entry.getKey());
+				int room = songSteps - start;
+				for (int step = start + 1; step < songSteps; step++) {
+					if (notes.containsKey(key(step, row))) {
+						room = step - start;
+						break;
+					}
+				}
+				int steps = Math.clamp(entry.getValue().steps(), 1, room);
+				if (steps != entry.getValue().steps()) entry.setValue(entry.getValue().withSteps(steps));
+			}
 		}
 	}
 

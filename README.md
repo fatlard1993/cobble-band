@@ -19,7 +19,7 @@ The first time, the screen opens on the sounds, to choose the first track's. It 
 The screen then has three parts:
 
 - **Tracks**, down the left: up to eight, each one sound. Click one to work on it, or **+ Track** to start another. Below them, the **tempo** (Presto to Adagio, every step a whole number of game ticks), how far the song is **heard** from the jukebox (16 to 128 blocks), and **▶ Play** to hear the song from the start, only you.
-- **The grid**, in the middle: steps from left to right, semitones up and down, the middle row the track's own pitch, an octave above and below. **Drag to draw notes**, or choose **Erase** and drag to take them away. A note sounds as you draw it. Several notes on one step play together. A long song is two bars to a page: turn the pages with the arrows above.
+- **The grid**, in the middle: steps from left to right, semitones up and down, the middle row the track's own pitch, an octave above and below. **Click to place a note, or drag across to draw it as long as you like**: a note one step long rings for as long as its sound does, and a longer one is held for its length and stops at its end. Its first step shows brighter than the rest, so two notes side by side never look like one long one. **Click a note to take it away**, or choose **Erase** and drag over the notes to clear. A note sounds as you draw it. Several notes on one step play together. A long song is two bars to a page: turn the pages with the arrows above.
 - **Knobs**, on the right, for the track you are on:
   - **Pitch** moves the whole track up or down in semitones, **Fine** tunes between them.
   - **Volume**, and **Tone**: dark takes the treble away, thin takes the bass away.

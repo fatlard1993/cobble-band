@@ -65,7 +65,10 @@ public final class SongsWork implements FabricClientGameTest {
 		if (!failures.isEmpty()) throw new AssertionError("Cobble Band:\n  " + String.join("\n  ", failures));
 	}
 
-	/** A short song: a harp on steps 0 and 3 (an octave up), a bell layered on it, a zombie on step 5 with its own knobs. */
+	/**
+	 * A short song: a harp on step 0, and held two steps from step 3 an octave up, a bell layered on
+	 * it, and a zombie held three steps from step 5 with its own knobs.
+	 */
 	static Song song() {
 		Song song = new Song(SongLength.JINGLE);
 		song.tempo = Tempo.PRESTO;
@@ -77,15 +80,15 @@ public final class SongsWork implements FabricClientGameTest {
 		harp.knobs.length = 40;
 		harp.knobs.release = 20;
 		harp.layers.add(new Song.Layer(BELL, -12));
-		harp.notes.put(Song.Track.key(0, Song.MIDDLE_ROW), null);
-		harp.notes.put(Song.Track.key(3, 0), null);
+		harp.notes.put(Song.Track.key(0, Song.MIDDLE_ROW), Song.Note.PLAIN);
+		harp.notes.put(Song.Track.key(3, 0), new Song.Note(2, null));
 		song.tracks[0] = harp;
 		Song.Track zombie = new Song.Track(ZOMBIE);
 		Song.Knobs own = zombie.knobs.copy();
 		own.fine = 30;
 		own.drift = Drift.CIRCLE;
 		own.start = 15;
-		zombie.notes.put(Song.Track.key(5, 20), own);
+		zombie.notes.put(Song.Track.key(5, 20), new Song.Note(3, own));
 		song.tracks[3] = zombie;
 		return song;
 	}
@@ -102,9 +105,11 @@ public final class SongsWork implements FabricClientGameTest {
 			|| harp.knobs.length != 40 || harp.knobs.release != 20) return false;
 		if (harp.layers.size() != 1 || !harp.layers.get(0).sound().equals(BELL) || harp.layers.get(0).semitones() != -12) return false;
 		if (!harp.notes.keySet().equals(java.util.Set.of(Song.Track.key(0, Song.MIDDLE_ROW), Song.Track.key(3, 0)))) return false;
-		if (harp.notes.values().stream().anyMatch(java.util.Objects::nonNull)) return false;
-		Song.Knobs own = zombie.notes.get(Song.Track.key(5, 20));
-		return zombie.notes.size() == 1 && own != null && own.fine == 30 && own.drift == Drift.CIRCLE && own.start == 15;
+		if (harp.notes.values().stream().anyMatch(note -> note.own() != null)) return false;
+		if (harp.notes.get(Song.Track.key(0, Song.MIDDLE_ROW)).steps() != 1 || harp.notes.get(Song.Track.key(3, 0)).steps() != 2) return false;
+		Song.Note note = zombie.notes.get(Song.Track.key(5, 20));
+		Song.Knobs own = note == null ? null : note.own();
+		return zombie.notes.size() == 1 && note.steps() == 3 && own != null && own.fine == 30 && own.drift == Drift.CIRCLE && own.start == 15;
 	}
 
 	private void roundTrips(Smoke.Session session) {
@@ -171,6 +176,10 @@ public final class SongsWork implements FabricClientGameTest {
 				check(Math.abs(octave.sound().pitch() - Math.pow(2, 14 / 12.0)) < 0.001, "the top row, an octave up, played at pitch " + octave.sound().pitch());
 				check(first.sound().layers().size() == 1 && first.sound().layers().get(0).sound().equals(BELL), "the harp's layered bell did not come with it");
 				check(zombie.sound().orbit() > 0 && Math.abs(zombie.sound().start() - 0.15F) < 0.001, "the zombie note's own knobs were not played: " + zombie.sound());
+				// A note of one step keeps its Length; a held one stops at its end, or sooner by its Length
+				check(Math.abs(first.sound().length() - 0.4F) < 0.001, "a one-step harp note with a Length of 0.4s lasted " + first.sound().length());
+				check(Math.abs(octave.sound().length() - 0.2F) < 0.001, "a harp note held two steps at two ticks a step lasted " + octave.sound().length() + "s, not 0.2");
+				check(Math.abs(zombie.sound().length() - 0.3F) < 0.001 && zombie.sound().release() > 0, "a zombie held three steps lasted " + zombie.sound().length() + "s, fading over " + zombie.sound().release());
 			}
 			check(played.size() == 3, "a song of three notes played " + played.size() + " in its first second");
 

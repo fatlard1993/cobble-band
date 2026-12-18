@@ -1,6 +1,5 @@
 package justfatlard.cobble_band;
 
-import it.unimi.dsi.fastutil.ints.IntArrayList;
 import justfatlard.pandorical.api.ComponentBuilder;
 import justfatlard.pandorical.api.ComponentType;
 import justfatlard.pandorical.api.ComponentUpdateBuilder;
@@ -29,9 +28,11 @@ import java.util.UUID;
  * middle, the selected track's notes, steps across and semitones up; on the right, its knobs, or
  * one note's own. Choosing a sound swaps the middle and right for a list of every sound in the game.
  *
- * <p>The grid is a {@link ComponentType#PIXEL_CANVAS}: the client draws a note the moment the hand
- * moves, and this lays the same stroke on the song. Ink 1 draws, ink 0 erases; a cell drawn as 2 is
- * a note with knobs of its own, which drawing over leaves alone.
+ * <p>The grid is a {@link ComponentType#PIXEL_CANVAS}: the client paints the moment the hand moves,
+ * and this reads each stroke as what it means for the song, then sends the grid as it now is. In
+ * Draw, a stroke keeps to its row: begun on a note it takes that note away, and begun on an empty
+ * step it draws one note from there to wherever the hand is, held as long as that. In Erase, every
+ * note the stroke touches goes.
  */
 public final class ComposeScreen {
 	private ComposeScreen() {}
@@ -123,11 +124,39 @@ public final class ComposeScreen {
 		boolean confirmClear;
 		boolean playing;
 		int previewTick;
+		/** The stroke being drawn, for the reports after its first; null before any. */
+		Stroke stroke;
 
 		Session(ServerLevel level, BlockPos desk, String screenId) {
 			this.level = level;
 			this.desk = desk;
 			this.screenId = screenId;
+		}
+	}
+
+	/**
+	 * A stroke in Draw, on the track and page it began on, and the step and row it began on. One
+	 * begun on a note took it away and draws nothing; any other draws a note from there, and keeps
+	 * the one it has drawn so far.
+	 */
+	private static final class Stroke {
+		final int track;
+		final int page;
+		final int row;
+		final int from;
+		final boolean draws;
+		int drawn = -1;
+
+		Stroke(Session session, int row, int from, boolean draws) {
+			this.track = session.track;
+			this.page = session.page;
+			this.row = row;
+			this.from = from;
+			this.draws = draws;
+		}
+
+		boolean continues(Session session) {
+			return track == session.track && page == session.page;
 		}
 	}
 
@@ -253,6 +282,7 @@ public final class ComposeScreen {
 			.prop(ComponentType.PROP_CANVAS_PALETTE, palette(session.track))
 			.prop(ComponentType.PROP_CANVAS_PIXELS, PixelCanvas.encode(cells(song, session)))
 			.prop(ComponentType.PROP_CANVAS_INK, String.valueOf(ink(song, session)))
+			.prop(ComponentType.PROP_CANVAS_STROKE, strokeAlong(session))
 			.prop(ComponentType.PROP_CANVAS_BRUSH, "1")
 			.prop(ComponentType.PROP_CANVAS_ACK, "0"));
 		// Faint lines over the grid: one at every beat, brighter at each bar, and a band along the
@@ -277,7 +307,7 @@ public final class ComposeScreen {
 		middle.child(new ComponentBuilder(ERASE, ComponentType.BUTTON).bounds(54, below, 50, 16).props(penProps(session, true)));
 		middle.child(new ComponentBuilder("hint", ComponentType.TEXT).pos(110, below)
 			.prop(ComponentType.PROP_TEXT, Component.translatableWithFallback("cobble-band-justfatlard.screen.hint",
-				"Drag to draw notes. Right-click a note to give it knobs of its own.").getString())
+				"Drag across to draw a note as long as you like. Click a note to take it away, right-click it for knobs of its own.").getString())
 			.prop(ComponentType.PROP_COLOR, "#FF606060")
 			.prop(ComponentType.PROP_WRAP_WIDTH, String.valueOf(MID_W - 110)));
 		return middle;
@@ -437,8 +467,22 @@ public final class ComposeScreen {
 		return Math.max(1, Math.min(MID_W / columns(song), GRID_H / Song.ROWS));
 	}
 
+	/** Empty, then a note's first step, with its track's knobs and its own, then the steps it is held over, dimmer. */
 	private static String palette(int track) {
-		return EMPTY_CELL + "," + TRACK_COLORS[track] + "," + OWN_COLORS[track];
+		return String.join(",", EMPTY_CELL, TRACK_COLORS[track], OWN_COLORS[track], held(TRACK_COLORS[track]), held(OWN_COLORS[track]));
+	}
+
+	/** A colour two thirds of the way from the empty cell's to this one. */
+	private static String held(String color) {
+		int to = (int) Long.parseLong(color.substring(1), 16);
+		int from = (int) Long.parseLong(EMPTY_CELL.substring(1), 16);
+		int mixed = 0xFF000000;
+		for (int shift = 0; shift < 24; shift += 8) {
+			int a = (from >> shift) & 0xFF;
+			int b = (to >> shift) & 0xFF;
+			mixed |= (a + (b - a) * 2 / 3) << shift;
+		}
+		return String.format("#%08X", mixed);
 	}
 
 	private static int ink(Song song, Session session) {
@@ -446,17 +490,26 @@ public final class ComposeScreen {
 		return session.erasing ? 0 : 1;
 	}
 
-	/** The page of the selected track's notes the grid shows: 1 a note, 2 a note with knobs of its own. */
+	/** Drawing keeps to a row, a note being one pitch; erasing goes where the hand does. */
+	private static String strokeAlong(Session session) {
+		return session.erasing ? ComponentType.CANVAS_STROKE_FREE : ComponentType.CANVAS_STROKE_ROW;
+	}
+
+	/** The page of the selected track's notes the grid shows, in {@link #palette}'s colours. */
 	private static byte[] cells(Song song, Session session) {
 		int columns = columns(song);
 		byte[] cells = new byte[columns * Song.ROWS];
 		Song.Track track = song.tracks[session.track];
 		if (track == null) return cells;
 		int first = session.page * columns;
-		for (var note : track.notes.subMap(Song.Track.key(first, 0), Song.Track.key(first + columns, 0)).entrySet()) {
-			int step = Song.Track.stepOf(note.getKey()) - first;
+		int last = first + columns;
+		for (var note : track.notes.headMap(Song.Track.key(last, 0)).entrySet()) {
+			int start = Song.Track.stepOf(note.getKey());
 			int row = Song.Track.rowOf(note.getKey());
-			cells[step + row * columns] = (byte) (note.getValue() == null ? 1 : 2);
+			boolean own = note.getValue().own() != null;
+			for (int step = Math.max(start, first); step < Math.min(start + note.getValue().steps(), last); step++) {
+				cells[step - first + row * columns] = (byte) (step == start ? (own ? 2 : 1) : (own ? 4 : 3));
+			}
 		}
 		return cells;
 	}
@@ -604,44 +657,46 @@ public final class ComposeScreen {
 
 		if (data.containsKey(PixelCanvas.ACTION_PICK)) {
 			int[] at = parsePair(data.get(PixelCanvas.ACTION_AT));
-			if (track == null || at == null) return;
-			int key = Song.Track.key(first + at[0], at[1]);
-			if (at[0] >= 0 && at[0] < columns && at[1] >= 0 && at[1] < Song.ROWS && track.notes.containsKey(key)) {
-				editNote(player, key);
-			}
+			if (track == null || at == null || !onPage(at[0], at[1], columns)) return;
+			int key = track.noteOver(first + at[0], at[1]);
+			if (key >= 0) editNote(player, key);
 			return;
 		}
 
 		PixelCanvas.Stroke stroke = PixelCanvas.Stroke.fromAction(data);
 		if (stroke == null) return;
-		byte[] cells = cells(song, session);
-		boolean honest = track != null && (stroke.ink() == 0 || stroke.ink() == 1) && stroke.brush() == 1;
-		boolean resend = !honest;
+		int[] anchors = stroke.anchors();
+		boolean honest = track != null && (stroke.ink() == 0 || stroke.ink() == 1) && stroke.brush() == 1 && anchors.length >= 2;
+		for (int a = 0; honest && a + 1 < anchors.length; a += 2) honest = onPage(anchors[a], anchors[a + 1], columns);
 		int heard = -1;
-		if (honest) {
-			byte[] before = cells.clone();
-			IntArrayList changed = new IntArrayList();
-			PixelCanvas.apply(cells, columns, Song.ROWS, null, stroke, changed::add);
-			for (int i = 0; i < changed.size(); i++) {
-				int cell = changed.getInt(i);
-				int key = Song.Track.key(first + cell % columns, cell / columns);
-				if (cells[cell] == 0) {
-					track.notes.remove(key);
-					if (key == session.note) session.note = -1;
-				} else if (before[cell] == 2) {
-					// Drawn over a note with knobs of its own: it keeps them
-					resend = true;
-				} else if (song.noteCount() >= Song.MAX_NOTES) {
-					resend = true;
-				} else {
-					track.notes.put(key, null);
-					if (heard < 0) heard = key;
-				}
+		boolean full = false;
+		if (honest && stroke.ink() == 0) {
+			for (int a = 0; a + 1 < anchors.length; a += 2) {
+				int key = track.noteOver(first + anchors[a], anchors[a + 1]);
+				if (key >= 0) remove(track, session, key);
+			}
+			desk.setChanged();
+		} else if (honest) {
+			Stroke drawing = session.stroke;
+			if (stroke.begins() || drawing == null || !drawing.continues(session)) {
+				int step = first + anchors[0];
+				int row = anchors[1];
+				int over = track.noteOver(step, row);
+				if (over >= 0) remove(track, session, over);
+				full = over < 0 && song.noteCount() >= Song.MAX_NOTES;
+				drawing = new Stroke(session, row, step, over < 0 && !full);
+				session.stroke = drawing;
+			}
+			if (drawing.draws) {
+				boolean fresh = drawing.drawn < 0;
+				hold(track, drawing, first + anchors[anchors.length - 2], first, first + columns - 1);
+				if (fresh) heard = drawing.drawn;
 			}
 			desk.setChanged();
 		}
-		ComponentUpdateBuilder grid = new ComponentUpdateBuilder(GRID).prop(ComponentType.PROP_CANVAS_ACK, String.valueOf(stroke.seq()));
-		if (resend) grid.prop(ComponentType.PROP_CANVAS_PIXELS, PixelCanvas.encode(cells(song, session)));
+		// What the client painted is only where the hand went: the grid as the song now has it
+		ComponentUpdateBuilder grid = new ComponentUpdateBuilder(GRID).prop(ComponentType.PROP_CANVAS_ACK, String.valueOf(stroke.seq()))
+			.prop(ComponentType.PROP_CANVAS_PIXELS, PixelCanvas.encode(cells(song, session)));
 		List<ComponentUpdate> updates = new ArrayList<>();
 		updates.add(grid.build());
 		if (honest) {
@@ -649,12 +704,48 @@ public final class ComposeScreen {
 			if (session.note < 0) updates.addAll(knobUpdates(song, session));
 		}
 		send(player, session, updates);
-		// Hear the first note drawn, so drawing is playing
-		if (heard >= 0 && !session.playing) play(player, session, track.sound(heard), song.range);
-		if (song.noteCount() >= Song.MAX_NOTES) {
+		// Hear each note as it goes down, so drawing is playing
+		if (heard >= 0 && !session.playing) play(player, session, track.sound(heard, song.tempo), song.range);
+		if (full) {
 			player.sendOverlayMessage(Component.translatableWithFallback("cobble-band-justfatlard.screen.full",
 				"A song holds %s notes at most.", Song.MAX_NOTES));
 		}
+	}
+
+	private static boolean onPage(int column, int row, int columns) {
+		return column >= 0 && column < columns && row >= 0 && row < Song.ROWS;
+	}
+
+	private static void remove(Song.Track track, Session session, int key) {
+		track.notes.remove(key);
+		if (key == session.note) session.note = -1;
+	}
+
+	/**
+	 * The stroke's note, drawn again from where it began to where the hand is now, either way along
+	 * its row: within the page, and short of the notes before and after it there.
+	 */
+	private static void hold(Song.Track track, Stroke drawing, int hand, int pageFirst, int pageLast) {
+		if (drawing.drawn >= 0) track.notes.remove(drawing.drawn);
+		int lo = pageFirst;
+		for (int step = drawing.from - 1; step >= 0; step--) {
+			Song.Note before = track.notes.get(Song.Track.key(step, drawing.row));
+			if (before != null) {
+				lo = Math.max(lo, step + before.steps());
+				break;
+			}
+		}
+		int hi = pageLast;
+		for (int step = drawing.from + 1; step <= pageLast; step++) {
+			if (track.notes.containsKey(Song.Track.key(step, drawing.row))) {
+				hi = step - 1;
+				break;
+			}
+		}
+		int from = Math.max(lo, Math.min(drawing.from, hand));
+		int to = Math.min(hi, Math.max(drawing.from, hand));
+		drawing.drawn = Song.Track.key(from, drawing.row);
+		track.notes.put(drawing.drawn, new Song.Note(to - from + 1, null));
 	}
 
 	private static int[] parsePair(String text) {
@@ -698,7 +789,8 @@ public final class ComposeScreen {
 		Song song = desk(session).song();
 		session.erasing = erasing;
 		send(player, session, List.of(
-			new ComponentUpdateBuilder(GRID).prop(ComponentType.PROP_CANVAS_INK, String.valueOf(ink(song, session))).build(),
+			new ComponentUpdateBuilder(GRID).prop(ComponentType.PROP_CANVAS_INK, String.valueOf(ink(song, session)))
+				.prop(ComponentType.PROP_CANVAS_STROKE, strokeAlong(session)).build(),
 			new ComponentUpdateBuilder(DRAW).props(penProps(session, false)).build(),
 			new ComponentUpdateBuilder(ERASE).props(penProps(session, true)).build()));
 	}
@@ -732,11 +824,10 @@ public final class ComposeScreen {
 	/** The knobs the panel is turning: the note's own, made from the track's on first turn, or the track's. */
 	private static Song.Knobs turning(Song.Track track, Session session) {
 		if (session.note < 0) return track.knobs;
-		Song.Knobs own = track.notes.get(session.note);
-		if (own == null) {
-			own = track.knobs.copy();
-			track.notes.put(session.note, own);
-		}
+		Song.Note note = track.notes.get(session.note);
+		if (note.own() != null) return note.own();
+		Song.Knobs own = track.knobs.copy();
+		track.notes.put(session.note, note.withOwn(own));
 		return own;
 	}
 
@@ -747,7 +838,7 @@ public final class ComposeScreen {
 		Song song = desk.song();
 		Song.Track track = song.tracks[session.track];
 		if (track == null || (session.note >= 0 && !knob.perNote())) return;
-		boolean madeOwn = session.note >= 0 && track.notes.get(session.note) == null;
+		boolean madeOwn = session.note >= 0 && track.notes.get(session.note).own() == null;
 		Song.Knobs knobs = turning(track, session);
 		knob.set(track, knobs, knob.get(track, knobs) + direction * knob.step);
 		desk.setChanged();
@@ -764,7 +855,7 @@ public final class ComposeScreen {
 		Song song = desk.song();
 		Song.Track track = song.tracks[session.track];
 		if (track == null) return;
-		boolean madeOwn = session.note >= 0 && track.notes.get(session.note) == null;
+		boolean madeOwn = session.note >= 0 && track.notes.get(session.note).own() == null;
 		Song.Knobs knobs = turning(track, session);
 		knobs.drift = knobs.drift.next();
 		desk.setChanged();
@@ -777,7 +868,7 @@ public final class ComposeScreen {
 	/** Hear what the panel is set to: the note being edited, or the track at its own pitch. */
 	private static void audition(ServerPlayer player, Session session, Song song, Song.Track track) {
 		int key = session.note >= 0 ? session.note : Song.Track.key(0, Song.MIDDLE_ROW);
-		if (!session.playing) play(player, session, track.sound(key), song.range);
+		if (!session.playing) play(player, session, track.sound(key, song.tempo), song.range);
 	}
 
 	private static void editNote(ServerPlayer player, int key) {
@@ -788,7 +879,7 @@ public final class ComposeScreen {
 		session.confirmClear = false;
 		send(player, session, knobUpdates(song, session));
 		Song.Track track = song.tracks[session.track];
-		if (key >= 0 && track != null && !session.playing) play(player, session, track.sound(key), song.range);
+		if (key >= 0 && track != null && !session.playing) play(player, session, track.sound(key, song.tempo), song.range);
 	}
 
 	private static void resetNote(ServerPlayer player) {
@@ -798,7 +889,7 @@ public final class ComposeScreen {
 		Song song = desk.song();
 		Song.Track track = song.tracks[session.track];
 		if (track != null && session.note >= 0 && track.notes.containsKey(session.note)) {
-			track.notes.put(session.note, null);
+			track.notes.put(session.note, track.notes.get(session.note).withOwn(null));
 			desk.setChanged();
 		}
 		List<ComponentUpdate> updates = new ArrayList<>(knobUpdates(song, session));
@@ -1019,7 +1110,7 @@ public final class ComposeScreen {
 		}
 		desk.setChanged();
 		hideBrowser(player);
-		if (track != null) play(player, session, track.sound(Song.Track.key(0, Song.MIDDLE_ROW)), song.range);
+		if (track != null) play(player, session, track.sound(Song.Track.key(0, Song.MIDDLE_ROW), song.tempo), song.range);
 	}
 
 	private static void chooseNone(ServerPlayer player) {

@@ -94,30 +94,30 @@ public final class Showcase implements FabricClientGameTest {
 		harp.transpose = -6;
 		harp.layers.add(new Song.Layer(Identifier.withDefaultNamespace("block.note_block.bell"), 0));
 		int[] melody = {4, 4, 5, 7, 7, 5, 4, 2, 0, 0, 2, 4, 4, 2, 2};
-		for (int i = 0; i < melody.length; i++) harp.notes.put(Song.Track.key(i * 2, Song.MIDDLE_ROW - melody[i]), null);
+		for (int i = 0; i < melody.length; i++) harp.notes.put(Song.Track.key(i * 2, Song.MIDDLE_ROW - melody[i]), Song.Note.PLAIN);
 		Song.Knobs held = harp.knobs.copy();
 		held.release = 40;
 		held.length = 60;
 		held.drift = Drift.CIRCLE;
-		harp.notes.put(Song.Track.key(28, Song.MIDDLE_ROW - 2), held);
+		harp.notes.put(Song.Track.key(28, Song.MIDDLE_ROW - 2), new Song.Note(4, held));
 		song.tracks[0] = harp;
 
 		Song.Track bass = new Song.Track(Identifier.withDefaultNamespace("block.note_block.bass"));
 		bass.transpose = -6;
 		int[] line = {0, -5, 0, -5};
-		for (int i = 0; i < line.length; i++) bass.notes.put(Song.Track.key(i * 8, Song.MIDDLE_ROW - line[i]), null);
+		for (int i = 0; i < line.length; i++) bass.notes.put(Song.Track.key(i * 8, Song.MIDDLE_ROW - line[i]), new Song.Note(6, null));
 		song.tracks[1] = bass;
 
 		Song.Track drum = new Song.Track(Identifier.withDefaultNamespace("block.note_block.basedrum"));
-		for (int s = 0; s < 32; s += 4) drum.notes.put(Song.Track.key(s, Song.MIDDLE_ROW), null);
+		for (int s = 0; s < 32; s += 4) drum.notes.put(Song.Track.key(s, Song.MIDDLE_ROW), Song.Note.PLAIN);
 		song.tracks[2] = drum;
 		Song.Track hat = new Song.Track(Identifier.withDefaultNamespace("block.note_block.hat"));
 		hat.knobs.volume = 60;
-		for (int s = 2; s < 32; s += 4) hat.notes.put(Song.Track.key(s, Song.MIDDLE_ROW), null);
+		for (int s = 2; s < 32; s += 4) hat.notes.put(Song.Track.key(s, Song.MIDDLE_ROW), Song.Note.PLAIN);
 		song.tracks[3] = hat;
 		Song.Track creeper = new Song.Track(Identifier.withDefaultNamespace("entity.creeper.primed"));
 		creeper.knobs.tone = -2;
-		creeper.notes.put(Song.Track.key(31, Song.MIDDLE_ROW), null);
+		creeper.notes.put(Song.Track.key(31, Song.MIDDLE_ROW), Song.Note.PLAIN);
 		song.tracks[5] = creeper;
 		return song;
 	}
