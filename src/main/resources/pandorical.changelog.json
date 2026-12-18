@@ -4,6 +4,9 @@
     "A mixing desk to make music from every sound in the game, step by step, and sign it onto a disc that plays in any jukebox."
   ],
   "versions": {
+    "1.0.2": [
+      "Notes can be drawn as long as you like by dragging across the grid, and are held for that long; clicking a note takes it away."
+    ],
     "1.0.1": [
       "Everything else goes quiet while you are at the mixing desk or choosing a disc's length, so the notes you try are all you hear."
     ],
