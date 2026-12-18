@@ -4,9 +4,7 @@
 
 Make music out of the game's own sounds. Set up a mixing desk, put a blank disc on it, and draw notes on a grid, a track for each sound you want: any sound in the game, from a harp to a zombie's groan. Sign what you made and it comes off the desk as a music disc that plays in any jukebox, for everyone in earshot.
 
-![A mixing desk between a note block and a jukebox, a disc standing in its slot](screenshots/mixing-desk.png)
-![Composing: the tracks down the left, the notes of the harp track on the grid, and its knobs on the right](screenshots/composing.png)
-![Choosing a sound: a search, the groups, and every sound in the game to hear or choose](screenshots/sound-browser.png)
+![A mixing desk between a note block and a jukebox, a disc standing in its slot](screenshots/mixing-desk.jpg)
 
 ## Making a song
 
@@ -17,6 +15,8 @@ Make music out of the game's own sounds. Set up a mixing desk, put a blank disc 
 While you are at the desk, everything else goes quiet: the world, the weather, mobs, music and other jukeboxes are hushed, so you hear only what you are writing. They come back as soon as you leave the screen.
 
 The first time, the screen opens on the sounds, to choose the first track's. It starts on the note block's instruments (harp, bass, bell, flute and the rest), but **every sound in the game is there**: blocks, mobs, items, the weather and the world around, music, and the rest, mods' sounds included. Search for one by name (bell, zombie, chime), narrow it to a group, and press **▶** to hear it before choosing it; only you hear it.
+
+![Choosing a sound: a search, the groups, and every sound in the game to hear or choose](screenshots/sound-browser.jpg)
 
 The screen then has three parts:
 
@@ -29,6 +29,8 @@ The screen then has three parts:
   - **Motion**: the sound rises, sinks, drifts one way, or circles round the jukebox while it plays.
   - **Layers**: stack up to two more sounds onto the track's, played together as one voice.
   - **Remove track** takes the track off (press it twice).
+
+![Composing: the tracks down the left, the notes of the harp track on the grid, and its knobs on the right](screenshots/composing.jpg)
 
 **Right-click a note** to give that one note knobs of its own: it shows a lighter colour on the grid, and **Reset** gives it back the track's.
 
