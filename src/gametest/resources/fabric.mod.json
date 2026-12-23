@@ -12,7 +12,8 @@
 			"justfatlard.cobble_band.gametest.CreativeTabPlacing",
 			"justfatlard.cobble_band.gametest.SongsWork",
 			"justfatlard.cobble_band.gametest.DeskHushes",
-			"justfatlard.cobble_band.gametest.Showcase"
+			"justfatlard.cobble_band.gametest.Showcase",
+			"justfatlard.cobble_band.gametest.TraderCurio"
 		]
 	},
 	"depends": {

@@ -1,0 +1,5 @@
+{
+  "wants": { "id": "minecraft:emerald", "count": 3 },
+  "gives": { "id": "cobble-band-justfatlard:blank_disc" },
+  "max_uses": 2
+}
